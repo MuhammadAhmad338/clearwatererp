@@ -24,6 +24,16 @@ public static class Permissions
     /// <summary>Move stock between warehouses.</summary>
     public const string StockTransfer = "stock.transfer";
 
+    public const string CustomersView = "customers.view";
+    public const string CustomersManage = "customers.manage";
+    /// <summary>Record and void customer receipts, and adjust customer balances.</summary>
+    public const string CustomersPayments = "customers.payments";
+
+    public const string SuppliersView = "suppliers.view";
+    public const string SuppliersManage = "suppliers.manage";
+    /// <summary>Record and void supplier payments, and adjust supplier balances.</summary>
+    public const string SuppliersPayments = "suppliers.payments";
+
     public static readonly IReadOnlyList<string> All =
     [
         TenantManage,
@@ -35,6 +45,12 @@ public static class Permissions
         InventoryManage,
         StockAdjust,
         StockTransfer,
+        CustomersView,
+        CustomersManage,
+        CustomersPayments,
+        SuppliersView,
+        SuppliersManage,
+        SuppliersPayments,
     ];
 
     public const string ClaimType = "permission";

@@ -19,6 +19,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<StockLevel> StockLevels => Set<StockLevel>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
+    // Customers & suppliers
+    public DbSet<Party> Parties => Set<Party>();
+    public DbSet<PartyLedgerEntry> PartyLedgerEntries => Set<PartyLedgerEntry>();
+    public DbSet<Payment> Payments => Set<Payment>();
+
+    // Shared
+    public DbSet<DocumentSequence> DocumentSequences => Set<DocumentSequence>();
+
     // EF Core re-reads this for every query, so each request only sees its own tenant's rows.
     // When there is no signed-in tenant it is null, and tenant-owned queries return nothing (fail closed).
     // Use .IgnoreQueryFilters() only where crossing tenants is deliberate, such as login.

@@ -1,9 +1,7 @@
-using System.Data.Common;
 using ClearwaterERP.Api.Data;
 using ClearwaterERP.Api.Entities;
 using ClearwaterERP.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace ClearwaterERP.Api.Services.Inventory;
 
@@ -145,25 +143,13 @@ public sealed class StockService(AppDbContext db, ICurrentUser currentUser)
     /// <returns>The new on-hand quantity, or null if there wasn't enough stock to remove.</returns>
     private async Task<decimal?> ApplyToStockLevelAsync(Guid tenantId, StockChange change, CancellationToken ct)
     {
-        // Raw SQL bypasses EF's tenant filter, so tenant_id is always passed explicitly.
-        await using var command = db.Database.GetDbConnection().CreateCommand();
-        command.Transaction = db.Database.CurrentTransaction!.GetDbTransaction();
-        command.CommandText = change.Quantity > 0 ? IncreaseSql : DecreaseSql;
-        AddParameter(command, "id", Guid.CreateVersion7());
-        AddParameter(command, "tenant_id", tenantId);
-        AddParameter(command, "product_id", change.ProductId);
-        AddParameter(command, "warehouse_id", change.WarehouseId);
-        AddParameter(command, "quantity", change.Quantity);
-
-        var result = await command.ExecuteScalarAsync(ct);
-        return result is null or DBNull ? null : (decimal)result;
-    }
-
-    private static void AddParameter(DbCommand command, string name, object value)
-    {
-        var parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.Value = value;
-        command.Parameters.Add(parameter);
+        var result = await db.ExecuteScalarAsync(
+            change.Quantity > 0 ? IncreaseSql : DecreaseSql, ct,
+            ("id", Guid.CreateVersion7()),
+            ("tenant_id", tenantId),
+            ("product_id", change.ProductId),
+            ("warehouse_id", change.WarehouseId),
+            ("quantity", change.Quantity));
+        return (decimal?)result;
     }
 }

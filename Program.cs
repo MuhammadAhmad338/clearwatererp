@@ -5,6 +5,7 @@ using ClearwaterERP.Api.Middleware;
 using System.Text.Json.Serialization;
 using ClearwaterERP.Api.Services;
 using ClearwaterERP.Api.Services.Inventory;
+using ClearwaterERP.Api.Services.Parties;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -61,6 +62,12 @@ builder.Services.AddScoped<StockReportService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<WarehouseService>();
 builder.Services.AddScoped<CatalogService>();
+
+// Customers & suppliers
+builder.Services.AddScoped<NumberingService>();
+builder.Services.AddScoped<PartyLedgerService>();
+builder.Services.AddScoped<PartyService>();
+builder.Services.AddScoped<PaymentService>();
 
 // ---------- API plumbing ----------
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
