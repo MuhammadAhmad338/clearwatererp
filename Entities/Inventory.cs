@@ -1,0 +1,116 @@
+namespace ClearwaterERP.Api.Entities;
+
+public class Category : TenantEntity
+{
+    public required string Name { get; set; }
+    public string? Description { get; set; }
+}
+
+/// <summary>Unit of measure, e.g. Piece (pcs), Kilogram (kg), Box (box).</summary>
+public class Unit : TenantEntity
+{
+    public required string Name { get; set; }
+    public required string Symbol { get; set; }
+
+    /// <summary>False for countable things (pieces, boxes): quantities must be whole numbers.</summary>
+    public bool AllowsDecimals { get; set; }
+}
+
+/// <summary>A place stock is kept: a warehouse, godown, shop or store room.</summary>
+public class Warehouse : TenantEntity
+{
+    public required string Code { get; set; }
+    public required string Name { get; set; }
+    public string? Address { get; set; }
+
+    /// <summary>Exactly one warehouse per company is the default. It's used when a document doesn't name one.</summary>
+    public bool IsDefault { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+
+public enum ProductType
+{
+    /// <summary>A physical item whose stock is tracked.</summary>
+    Stock,
+    /// <summary>Sold but not stocked: labour, delivery, consulting...</summary>
+    Service
+}
+
+public class Product : TenantEntity
+{
+    /// <summary>Unique per company.</summary>
+    public required string Sku { get; set; }
+
+    /// <summary>Optional, unique per company when set.</summary>
+    public string? Barcode { get; set; }
+
+    public required string Name { get; set; }
+    public string? Description { get; set; }
+    public ProductType Type { get; set; } = ProductType.Stock;
+
+    public Guid? CategoryId { get; set; }
+    public Category? Category { get; set; }
+
+    public Guid UnitId { get; set; }
+    public Unit Unit { get; set; } = null!;
+
+    public decimal CostPrice { get; set; }
+    public decimal SalePrice { get; set; }
+
+    /// <summary>When total stock falls to or below this, the product shows up in the low-stock report. 0 = don't alert.</summary>
+    public decimal ReorderLevel { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    public List<StockLevel> StockLevels { get; set; } = [];
+}
+
+/// <summary>
+/// Current quantity of one product in one warehouse. Only StockService changes it,
+/// always together with a StockMovement row, so the two can't disagree.
+/// </summary>
+public class StockLevel : TenantEntity
+{
+    public Guid ProductId { get; set; }
+    public Product Product { get; set; } = null!;
+
+    public Guid WarehouseId { get; set; }
+    public Warehouse Warehouse { get; set; } = null!;
+
+    public decimal Quantity { get; set; }
+}
+
+public enum StockMovementType
+{
+    OpeningStock,
+    AdjustmentIn,
+    AdjustmentOut,
+    TransferIn,
+    TransferOut,
+    // Added by later modules: Purchase, PurchaseReturn, Sale, SalesReturn, Production...
+}
+
+/// <summary>
+/// The stock ledger: one row for every change to stock, never edited or deleted.
+/// Quantity is signed (+ in, - out). BalanceAfter is that warehouse's quantity right after this movement.
+/// </summary>
+public class StockMovement : TenantEntity
+{
+    public Guid ProductId { get; set; }
+    public Product Product { get; set; } = null!;
+
+    public Guid WarehouseId { get; set; }
+    public Warehouse Warehouse { get; set; } = null!;
+
+    public StockMovementType Type { get; set; }
+    public decimal Quantity { get; set; }
+    public decimal BalanceAfter { get; set; }
+    public decimal? UnitCost { get; set; }
+
+    /// <summary>What caused this movement, e.g. "Adjustment", "Transfer", later "SalesInvoice". Rows from one document share a ReferenceId.</summary>
+    public required string ReferenceType { get; set; }
+    public Guid ReferenceId { get; set; }
+
+    public string? Note { get; set; }
+    public Guid? CreatedByUserId { get; set; }
+}

@@ -1,0 +1,26 @@
+@host = http://localhost:5089
+
+### Sign up a company (returns accessToken)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "companyName": "Demo Traders",
+  "fullName": "Demo Owner",
+  "email": "owner@demo.test",
+  "password": "Passw0rd!"
+}
+
+### Log in
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "owner@demo.test",
+  "password": "Passw0rd!"
+}
+
+### Who am I
+GET {{host}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}

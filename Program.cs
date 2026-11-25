@@ -1,0 +1,95 @@
+using ClearwaterERP.Api.Authorization;
+using ClearwaterERP.Api.Data;
+using ClearwaterERP.Api.Infrastructure;
+using ClearwaterERP.Api.Middleware;
+using System.Text.Json.Serialization;
+using ClearwaterERP.Api.Services;
+using ClearwaterERP.Api.Services.Inventory;
+using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---------- Database ----------
+builder.Services.AddDbContext<AppDbContext>(options => options
+    .UseNpgsql(builder.Configuration.GetConnectionString("Default")
+               ?? throw new InvalidOperationException("Connection string 'Default' is missing."))
+    .UseSnakeCaseNamingConvention());
+
+// ---------- Auth ----------
+var jwtSection = builder.Configuration.GetSection(JwtOptions.Section);
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(jwtSection)
+    .Validate(o => o.Key.Length >= 32, "Jwt:Key must be at least 32 characters.")
+    .ValidateOnStart();
+var jwt = jwtSection.Get<JwtOptions>() ?? new JwtOptions();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false; // keep claim names as issued ("sub", "tenant_id", ...)
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwt.Issuer,
+            ValidAudience = jwt.Audience,
+            IssuerSigningKey = jwt.SigningKey,
+            NameClaimType = "name",
+            ClockSkew = TimeSpan.FromMinutes(1),
+        };
+        options.Events = new JwtBearerEvents { OnTokenValidated = JwtEvents.OnTokenValidated };
+    });
+
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+builder.Services.AddAuthorization();
+
+// ---------- App services ----------
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddSingleton<TokenService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<RoleService>();
+builder.Services.AddScoped<TenantService>();
+
+// Inventory
+builder.Services.AddScoped<StockService>();
+builder.Services.AddScoped<StockDocumentService>();
+builder.Services.AddScoped<StockReportService>();
+builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<WarehouseService>();
+builder.Services.AddScoped<CatalogService>();
+
+// ---------- API plumbing ----------
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
+    // Enums travel as readable strings ("Stock", "TransferIn") instead of numbers.
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "ClearwaterERP API v1");
+        options.EnablePersistAuthorization(); // keep the pasted token across page reloads
+    });
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
