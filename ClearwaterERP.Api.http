@@ -1,14 +1,27 @@
 @host = http://localhost:5089
 
-### Sign up a company (returns accessToken)
-POST {{host}}/api/auth/register
+### Platform admin login (dev credentials from appsettings.Development.json)
+# @name admin
+POST {{host}}/api/admin/auth/login
 Content-Type: application/json
 
 {
+  "email": "admin@clearwater.local",
+  "password": "DevAdminPassw0rd!"
+}
+
+### Create a company (response holds the owner's temporary password)
+POST {{host}}/api/admin/tenants
+Content-Type: application/json
+Authorization: Bearer {{admin.response.body.$.accessToken}}
+
+{
   "companyName": "Demo Traders",
-  "fullName": "Demo Owner",
-  "email": "owner@demo.test",
-  "password": "Passw0rd!"
+  "ownerFullName": "Demo Owner",
+  "ownerEmail": "owner@demo.test",
+  "temporaryPassword": "Passw0rd!",
+  "plan": "Plus",
+  "paidUntil": "2026-12-31"
 }
 
 ### Log in

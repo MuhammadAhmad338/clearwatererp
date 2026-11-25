@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "ClearwaterERP API",
-    "description": "Run requests top to bottom the first time.\n\n1. **Auth \u2192 Register** creates a company and saves the token automatically (if the email already exists, run **Login** instead).\n2. Every other request uses that token (collection-level Bearer auth).\n3. Requests that create something save its id into a collection variable (productId, customerId, ...) which later requests use.\n\nChange `baseUrl` in the collection's Variables tab if the API runs elsewhere.",
+    "description": "Run requests top to bottom the first time.\n\nSelf sign-up is off: companies are created by the platform admin.\n\n1. **0. Platform admin \u2192 Admin login**, then **Create company**. It saves the owner's temporary password into `tempPassword` (if the email already exists, change the `email` variable).\n2. **1. Auth \u2192 Login (temporary password)**, then **Change password** (required before anything else works).\n3. Every company request uses the owner token (collection-level Bearer auth); admin requests use `adminToken`.\n4. Requests that create something save its id into a collection variable (productId, customerId, ...) which later requests use.\n\nChange `baseUrl` in the collection's Variables tab if the API runs elsewhere.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -26,6 +26,26 @@
     {
       "key": "password",
       "value": "Passw0rd1"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@clearwater.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "DevAdminPassw0rd!"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "tenantId",
+      "value": ""
+    },
+    {
+      "key": "tempPassword",
+      "value": ""
     },
     {
       "key": "token",
@@ -98,11 +118,11 @@
   ],
   "item": [
     {
-      "name": "1. Auth",
-      "description": "Sign up / sign in. Register and Login save the token for all other requests.",
+      "name": "0. Platform admin",
+      "description": "Your own (software owner) login. Creates companies and manages subscriptions.",
       "item": [
         {
-          "name": "Register company",
+          "name": "Admin login",
           "request": {
             "method": "POST",
             "header": [
@@ -112,20 +132,313 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/register",
+              "raw": "{{baseUrl}}/api/admin/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const j = pm.response.json();",
+                  "    const v_adminToken = j.accessToken;",
+                  "    if (v_adminToken !== undefined && v_adminToken !== null) { pm.collectionVariables.set('adminToken', v_adminToken); console.log('saved adminToken =', v_adminToken); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/tenants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "tenants"
+              ]
+            },
+            "description": "temporaryPassword null = generated. Send the owner the email and the temporaryPassword from the response.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Demo Traders\",\n  \"ownerFullName\": \"Demo Owner\",\n  \"ownerEmail\": \"{{email}}\",\n  \"temporaryPassword\": null,\n  \"plan\": \"Plus\",\n  \"paidUntil\": \"2026-12-31\",\n  \"adminNotes\": \"Paid by bank transfer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const j = pm.response.json();",
+                  "    const v_tenantId = j.tenant.id;",
+                  "    if (v_tenantId !== undefined && v_tenantId !== null) { pm.collectionVariables.set('tenantId', v_tenantId); console.log('saved tenantId =', v_tenantId); }",
+                  "    const v_tempPassword = j.temporaryPassword;",
+                  "    if (v_tempPassword !== undefined && v_tempPassword !== null) { pm.collectionVariables.set('tempPassword', v_tempPassword); console.log('saved tempPassword =', v_tempPassword); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List companies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/tenants?status=&search=&expiringWithinDays=&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "tenants"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "expiringWithinDays",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "status: Active | Expired | Deactivated. Leave filters empty for all.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get company",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/tenants/{{tenantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "tenants",
+                "{{tenantId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Renew / change plan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/tenants/{{tenantId}}/subscription",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "tenants",
+                "{{tenantId}}",
+                "subscription"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"Plus\",\n  \"paidUntil\": \"2027-01-31\",\n  \"adminNotes\": \"Renewed for January\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Company users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/tenants/{{tenantId}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "tenants",
+                "{{tenantId}}",
+                "users"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Public config (no login)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "config"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Auth",
+      "description": "The owner signs in with the temporary password and must change it first.",
+      "item": [
+        {
+          "name": "Login (temporary password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "auth",
-                "register"
+                "login"
               ]
             },
-            "description": "Creates the company, its Owner role, the owner user, a MAIN warehouse and default units. Returns 409 if the email exists: use Login.",
+            "description": "user.mustChangePassword is true: every other request returns 403 password_change_required until Change password.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyName\": \"Demo Traders\",\n  \"fullName\": \"Demo Owner\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{tempPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -153,6 +466,39 @@
               }
             }
           ]
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "change-password"
+              ]
+            },
+            "description": "Sets the owner's own password (the `password` variable). The same token keeps working.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{tempPassword}}\",\n  \"newPassword\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
           "name": "Login",
@@ -227,36 +573,22 @@
           }
         },
         {
-          "name": "Change password",
+          "name": "Subscription & usage",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/change-password",
+              "raw": "{{baseUrl}}/api/tenant/subscription",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "auth",
-                "change-password"
+                "tenant",
+                "subscription"
               ]
             },
-            "description": "After this, update the `password` variable to NewPassw0rd2 before logging in again.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"NewPassw0rd2\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            "description": ""
           }
         }
       ]
@@ -1576,7 +1908,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Sam Clerk\",\n  \"email\": \"sam@demo.test\",\n  \"password\": \"Passw0rd1\",\n  \"roleId\": \"{{roleId}}\"\n}",
+              "raw": "{\n  \"fullName\": \"Sam Clerk\",\n  \"email\": \"sam-{{email}}\",\n  \"password\": \"Passw0rd1\",\n  \"roleId\": \"{{roleId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

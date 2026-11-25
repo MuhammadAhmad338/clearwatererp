@@ -4,9 +4,11 @@ namespace ClearwaterERP.Api.Middleware;
 /// Throw these from services. GlobalExceptionHandler turns them into
 /// RFC 7807 problem responses with the matching HTTP status code.
 /// </summary>
-public abstract class AppException(string message, int statusCode) : Exception(message)
+/// <param name="code">Optional machine-readable reason (sent as "code") so the frontend can react, e.g. show an upgrade prompt.</param>
+public abstract class AppException(string message, int statusCode, string? code = null) : Exception(message)
 {
     public int StatusCode { get; } = statusCode;
+    public string? Code { get; } = code;
 }
 
 public sealed class NotFoundException(string message) : AppException(message, StatusCodes.Status404NotFound);
@@ -17,3 +19,15 @@ public sealed class ConflictException(string message) : AppException(message, St
 public sealed class BusinessRuleException(string message) : AppException(message, StatusCodes.Status400BadRequest);
 
 public sealed class UnauthorizedException(string message) : AppException(message, StatusCodes.Status401Unauthorized);
+
+/// <summary>Not allowed for a reason the frontend should explain, identified by <c>code</c>.</summary>
+public sealed class ForbiddenException(string message, string code) : AppException(message, StatusCodes.Status403Forbidden, code);
+
+/// <summary>The "code" values the frontend can switch on.</summary>
+public static class ErrorCodes
+{
+    public const string PlanLimitReached = "plan_limit_reached";
+    public const string SubscriptionExpired = "subscription_expired";
+    public const string PasswordChangeRequired = "password_change_required";
+    public const string RegistrationDisabled = "registration_disabled";
+}

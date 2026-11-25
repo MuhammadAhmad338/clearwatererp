@@ -3,12 +3,13 @@ using ClearwaterERP.Api.Data;
 using ClearwaterERP.Api.DTOs;
 using ClearwaterERP.Api.Entities;
 using ClearwaterERP.Api.Middleware;
+using ClearwaterERP.Api.Services.Subscriptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClearwaterERP.Api.Services;
 
 /// <summary>Manages the users of the signed-in company. The tenant filter scopes every query.</summary>
-public sealed class UserService(AppDbContext db, ICurrentUser currentUser)
+public sealed class UserService(AppDbContext db, ICurrentUser currentUser, PlanLimitService limits)
 {
     private static readonly Expression<Func<User, UserDto>> ToDto = u => new UserDto(
         u.Id, u.FullName, u.Email, u.IsActive, u.RoleId, u.Role.Name, u.LastLoginAt, u.CreatedAt);
@@ -23,6 +24,7 @@ public sealed class UserService(AppDbContext db, ICurrentUser currentUser)
     public async Task<UserDto> CreateAsync(CreateUserRequest request, CancellationToken ct)
     {
         await EnsureRoleExistsAsync(request.RoleId, ct);
+        await limits.EnsureCanAddAsync(LimitedResource.Users, ct);
 
         var email = AuthService.NormalizeEmail(request.Email);
         if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == email, ct))
@@ -56,6 +58,9 @@ public sealed class UserService(AppDbContext db, ICurrentUser currentUser)
 
         if (user.Id == currentUser.UserId && !request.IsActive)
             throw new BusinessRuleException("You cannot deactivate your own account.");
+
+        if (!user.IsActive && request.IsActive)
+            await limits.EnsureCanAddAsync(LimitedResource.Users, ct);
 
         if (request.RoleId != user.RoleId)
             await EnsureRoleExistsAsync(request.RoleId, ct);

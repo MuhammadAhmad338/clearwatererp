@@ -9,6 +9,10 @@ public record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public record AuthResponse(string AccessToken, DateTime ExpiresAt, MeResponse User);
 
+/// <summary>
+/// mustChangePassword: true → show the change-password screen; every other call returns 403 until then.
+/// subscriptionStatus: Active | Expired (read-only). daysLeft: 0 = last paid day, negative = expired.
+/// </summary>
 public record MeResponse(
     Guid UserId,
     string FullName,
@@ -17,4 +21,8 @@ public record MeResponse(
     string CompanyName,
     string Plan,
     string Role,
-    IReadOnlyList<string> Permissions);
+    IReadOnlyList<string> Permissions,
+    bool MustChangePassword,
+    DateOnly PaidUntil,
+    string SubscriptionStatus,
+    int DaysLeft);

@@ -11,6 +11,12 @@ public class User : TenantEntity
     public bool IsActive { get; set; } = true;
     public DateTime? LastLoginAt { get; set; }
 
+    /// <summary>
+    /// Set when someone else chose the password (the platform admin creating the company or
+    /// resetting a password). Until it is changed, the user can only call change-password.
+    /// </summary>
+    public bool MustChangePassword { get; set; }
+
     public Guid RoleId { get; set; }
     public Role Role { get; set; } = null!;
 }

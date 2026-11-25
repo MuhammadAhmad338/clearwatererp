@@ -2,11 +2,12 @@ using ClearwaterERP.Api.Data;
 using ClearwaterERP.Api.DTOs;
 using ClearwaterERP.Api.Entities;
 using ClearwaterERP.Api.Middleware;
+using ClearwaterERP.Api.Services.Subscriptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClearwaterERP.Api.Services.Inventory;
 
-public sealed class WarehouseService(AppDbContext db)
+public sealed class WarehouseService(AppDbContext db, PlanLimitService limits)
 {
     public Task<List<WarehouseDto>> ListAsync(bool includeInactive, CancellationToken ct) =>
         db.Warehouses.AsNoTracking()
@@ -25,6 +26,8 @@ public sealed class WarehouseService(AppDbContext db)
 
         // A company's first warehouse is always the default.
         var makeDefault = request.IsDefault || !await db.Warehouses.AnyAsync(ct);
+        if (request.IsActive || makeDefault)
+            await limits.EnsureCanAddAsync(LimitedResource.Warehouses, ct);
         var warehouse = new Warehouse
         {
             Code = code,
@@ -50,6 +53,9 @@ public sealed class WarehouseService(AppDbContext db)
         if (warehouse.IsActive && !request.IsActive &&
             await db.StockLevels.AnyAsync(s => s.WarehouseId == id && s.Quantity != 0, ct))
             throw new BusinessRuleException("This warehouse still holds stock. Transfer it out before deactivating.");
+
+        if (!warehouse.IsActive && request.IsActive)
+            await limits.EnsureCanAddAsync(LimitedResource.Warehouses, ct);
 
         warehouse.Code = code;
         warehouse.Name = request.Name.Trim();

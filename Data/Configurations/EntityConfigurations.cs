@@ -10,6 +10,18 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
     {
         builder.Property(t => t.Name).HasMaxLength(200);
         builder.Property(t => t.Plan).HasConversion<string>().HasMaxLength(20);
+        builder.Property(t => t.AdminNotes).HasMaxLength(2000);
+    }
+}
+
+public class PlatformAdminConfiguration : IEntityTypeConfiguration<PlatformAdmin>
+{
+    public void Configure(EntityTypeBuilder<PlatformAdmin> builder)
+    {
+        builder.Property(a => a.FullName).HasMaxLength(200);
+        builder.Property(a => a.Email).HasMaxLength(256);
+        builder.Property(a => a.PasswordHash).HasMaxLength(100);
+        builder.HasIndex(a => a.Email).IsUnique();
     }
 }
 

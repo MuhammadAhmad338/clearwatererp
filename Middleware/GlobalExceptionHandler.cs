@@ -23,6 +23,8 @@ public sealed class GlobalExceptionHandler(
                 Status = appException.StatusCode,
                 Title = appException.Message,
             };
+            if (appException.Code is not null)
+                problem.Extensions["code"] = appException.Code;
         }
         else
         {

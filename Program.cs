@@ -6,6 +6,8 @@ using System.Text.Json.Serialization;
 using ClearwaterERP.Api.Services;
 using ClearwaterERP.Api.Services.Inventory;
 using ClearwaterERP.Api.Services.Parties;
+using ClearwaterERP.Api.Services.Admin;
+using ClearwaterERP.Api.Services.Subscriptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -44,7 +46,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy(AccessClaims.PlatformAdminPolicy, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireClaim(AccessClaims.PlatformAdmin, "true")));
 
 // ---------- App services ----------
 builder.Services.AddHttpContextAccessor();
@@ -54,6 +59,12 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<TenantService>();
+
+// Subscriptions & platform admin
+builder.Services.Configure<RegistrationOptions>(builder.Configuration.GetSection(RegistrationOptions.Section));
+builder.Services.Configure<PlatformOptions>(builder.Configuration.GetSection(PlatformOptions.Section));
+builder.Services.AddScoped<PlanLimitService>();
+builder.Services.AddScoped<PlatformAdminService>();
 
 // Inventory
 builder.Services.AddScoped<StockService>();
@@ -96,7 +107,10 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<AccessGateMiddleware>(); // password-change-pending and expired-subscription rules
 
 app.MapControllers();
+
+await AdminBootstrap.EnsureAdminAsync(app.Services);
 
 app.Run();

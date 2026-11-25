@@ -3,11 +3,12 @@ using ClearwaterERP.Api.Data;
 using ClearwaterERP.Api.DTOs;
 using ClearwaterERP.Api.Entities;
 using ClearwaterERP.Api.Middleware;
+using ClearwaterERP.Api.Services.Subscriptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClearwaterERP.Api.Services.Inventory;
 
-public sealed class ProductService(AppDbContext db)
+public sealed class ProductService(AppDbContext db, PlanLimitService limits)
 {
     private static readonly Expression<Func<Product, ProductDto>> ToDto = p => new ProductDto(
         p.Id, p.Sku, p.Barcode, p.Name, p.Description, p.Type,
@@ -61,6 +62,9 @@ public sealed class ProductService(AppDbContext db)
 
     public async Task<ProductDto> CreateAsync(SaveProductRequest request, CancellationToken ct)
     {
+        if (request.IsActive)
+            await limits.EnsureCanAddAsync(LimitedResource.Products, ct);
+
         var product = new Product { Sku = "", Name = "" };
         await ApplyAsync(product, request, ct);
         db.Products.Add(product);
@@ -78,6 +82,8 @@ public sealed class ProductService(AppDbContext db)
             throw new BusinessRuleException("The unit can't change once the product has stock history; existing quantities would be misread.");
         if (hasHistory && request.Type != product.Type)
             throw new BusinessRuleException("A product with stock history can't change type.");
+        if (!product.IsActive && request.IsActive)
+            await limits.EnsureCanAddAsync(LimitedResource.Products, ct);
 
         await ApplyAsync(product, request, ct);
         await SaveAsync(ct);

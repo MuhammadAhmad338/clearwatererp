@@ -3,12 +3,14 @@ using ClearwaterERP.Api.Data;
 using ClearwaterERP.Api.DTOs;
 using ClearwaterERP.Api.Entities;
 using ClearwaterERP.Api.Middleware;
-using ClearwaterERP.Api.Services.Inventory;
+using ClearwaterERP.Api.Services.Subscriptions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace ClearwaterERP.Api.Services;
 
-public sealed class AuthService(AppDbContext db, TokenService tokens, ICurrentUser currentUser)
+public sealed class AuthService(
+    AppDbContext db, TokenService tokens, ICurrentUser currentUser, IOptions<RegistrationOptions> registration)
 {
     private const string InvalidCredentials = "Invalid email or password.";
 
@@ -19,41 +21,19 @@ public sealed class AuthService(AppDbContext db, TokenService tokens, ICurrentUs
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
     public static string HashPassword(string password) => BCrypt.Net.BCrypt.HashPassword(password);
 
+    /// <summary>Self sign-up. Only works when Registration:Enabled is true; starts a free trial.</summary>
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct)
     {
-        var email = NormalizeEmail(request.Email);
-        if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == email, ct))
-            throw new ConflictException("An account with this email already exists.");
+        var settings = registration.Value;
+        if (!settings.Enabled)
+            throw new ForbiddenException("Sign-up is not open. Contact us to get an account.", ErrorCodes.RegistrationDisabled);
 
-        var tenant = new Tenant { Name = request.CompanyName.Trim() };
-        var ownerRole = new Role
-        {
-            TenantId = tenant.Id,
-            Name = "Owner",
-            Description = "Full access to everything. Cannot be edited or deleted.",
-            IsSystem = true,
-        };
-        var user = new User
-        {
-            TenantId = tenant.Id,
-            FullName = request.FullName.Trim(),
-            Email = email,
-            PasswordHash = HashPassword(request.Password),
-            Role = ownerRole,
-            LastLoginAt = DateTime.UtcNow,
-        };
+        var (tenant, ownerRole, user) = await CompanyProvisioning.CreateAsync(db, new NewCompany(
+            request.CompanyName, request.FullName, request.Email, request.Password,
+            settings.TrialPlan, Subscription.Today.AddDays(settings.TrialDays), MustChangePassword: false), ct);
 
-        db.AddRange(tenant, ownerRole, user);
-        db.AddRange(TenantDefaults.InventoryFor(tenant.Id));
-        try
-        {
-            await db.SaveChangesAsync(ct); // one SaveChanges = one transaction: all rows or none
-        }
-        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
-        {
-            throw new ConflictException("An account with this email already exists.");
-        }
-
+        user.LastLoginAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
         return BuildResponse(user, ownerRole, tenant);
     }
 
@@ -96,8 +76,11 @@ public sealed class AuthService(AppDbContext db, TokenService tokens, ICurrentUs
         var (user, _) = await LoadCurrentAsync(ct);
         if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, user.PasswordHash))
             throw new BusinessRuleException("Current password is incorrect.");
+        if (BCrypt.Net.BCrypt.Verify(request.NewPassword, user.PasswordHash))
+            throw new BusinessRuleException("The new password must be different from the current one.");
 
         user.PasswordHash = HashPassword(request.NewPassword);
+        user.MustChangePassword = false;
         await db.SaveChangesAsync(ct);
     }
 
@@ -124,5 +107,9 @@ public sealed class AuthService(AppDbContext db, TokenService tokens, ICurrentUs
         tenant.Name,
         tenant.Plan.ToString(),
         role.Name,
-        RolePermissions.Effective(role.IsSystem, role.Permissions));
+        RolePermissions.Effective(role.IsSystem, role.Permissions),
+        user.MustChangePassword,
+        tenant.PaidUntil,
+        Subscription.StatusOf(tenant.IsActive, tenant.PaidUntil).ToString(),
+        Subscription.DaysLeft(tenant.PaidUntil));
 }
