@@ -42,7 +42,10 @@ public enum LedgerEntryType
     Payment,
     PaymentVoid,
     Adjustment,
-    // Added by later modules: SalesInvoice, SalesReturn, PurchaseBill, PurchaseReturn...
+    PurchaseBill,
+    PurchaseBillVoid,
+    PurchaseReturn,
+    // Added by later modules: SalesInvoice, SalesReturn...
 }
 
 /// <summary>

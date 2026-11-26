@@ -54,4 +54,26 @@ public static class DbExtensions
             if (openedHere) await db.Database.CloseConnectionAsync();
         }
     }
+
+    /// <summary>
+    /// Locks one row until the current transaction ends, so two requests can't change the same
+    /// document at once (e.g. post the same bill twice). <paramref name="table"/> must be a constant.
+    /// </summary>
+    public static async Task LockRowAsync(this AppDbContext db, string table, Guid id, Guid tenantId, CancellationToken ct)
+    {
+        if (db.Database.CurrentTransaction is null)
+            throw new InvalidOperationException("LockRowAsync needs an open transaction.");
+        await db.Database.ExecuteSqlRawAsync(
+            $"SELECT id FROM {table} WHERE id = {{0}} AND tenant_id = {{1}} FOR UPDATE", [id, tenantId], ct);
+    }
+
+    /// <summary>Locks several rows in id order (a fixed order, so two transactions can't deadlock).</summary>
+    public static async Task LockRowsAsync(this AppDbContext db, string table, IEnumerable<Guid> ids, Guid tenantId, CancellationToken ct)
+    {
+        if (db.Database.CurrentTransaction is null)
+            throw new InvalidOperationException("LockRowsAsync needs an open transaction.");
+        await db.Database.ExecuteSqlRawAsync(
+            $"SELECT id FROM {table} WHERE tenant_id = {{0}} AND id = ANY({{1}}) ORDER BY id FOR UPDATE",
+            [tenantId, ids.Distinct().ToArray()], ct);
+    }
 }

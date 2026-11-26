@@ -34,6 +34,13 @@ public static class Permissions
     /// <summary>Record and void supplier payments, and adjust supplier balances.</summary>
     public const string SuppliersPayments = "suppliers.payments";
 
+    /// <summary>See purchase orders, bills and returns.</summary>
+    public const string PurchasesView = "purchases.view";
+    /// <summary>Create and edit purchase orders and draft bills.</summary>
+    public const string PurchasesManage = "purchases.manage";
+    /// <summary>Post and void bills and record returns: the actions that change stock and supplier balances.</summary>
+    public const string PurchasesPost = "purchases.post";
+
     public static readonly IReadOnlyList<string> All =
     [
         TenantManage,
@@ -51,6 +58,9 @@ public static class Permissions
         SuppliersView,
         SuppliersManage,
         SuppliersPayments,
+        PurchasesView,
+        PurchasesManage,
+        PurchasesPost,
     ];
 
     public const string ClaimType = "permission";

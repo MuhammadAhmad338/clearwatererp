@@ -8,6 +8,7 @@ using ClearwaterERP.Api.Services.Inventory;
 using ClearwaterERP.Api.Services.Parties;
 using ClearwaterERP.Api.Services.Admin;
 using ClearwaterERP.Api.Services.Subscriptions;
+using ClearwaterERP.Api.Services.Purchasing;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -79,6 +80,12 @@ builder.Services.AddScoped<NumberingService>();
 builder.Services.AddScoped<PartyLedgerService>();
 builder.Services.AddScoped<PartyService>();
 builder.Services.AddScoped<PaymentService>();
+
+// Purchasing
+builder.Services.AddScoped<PurchaseSupport>();
+builder.Services.AddScoped<PurchaseBillService>();
+builder.Services.AddScoped<PurchaseOrderService>();
+builder.Services.AddScoped<PurchaseReturnService>();
 
 // ---------- API plumbing ----------
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();

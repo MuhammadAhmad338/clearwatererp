@@ -26,6 +26,14 @@ public sealed class GlobalExceptionHandler(
             if (appException.Code is not null)
                 problem.Extensions["code"] = appException.Code;
         }
+        else if (exception is Microsoft.EntityFrameworkCore.DbUpdateException { InnerException: Npgsql.PostgresException { SqlState: "23503" or "23001" } })
+        {
+            problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "This record is used by other records, so it can't be deleted. Deactivate it instead.",
+            };
+        }
         else
         {
             logger.LogError(exception, "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);

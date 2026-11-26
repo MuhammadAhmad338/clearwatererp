@@ -2,15 +2,19 @@ using ClearwaterERP.Api.Entities;
 
 namespace ClearwaterERP.Api.Services.Subscriptions;
 
-/// <summary>What each plan allows. null = unlimited. Change the numbers here; nothing else needs editing.</summary>
+/// <summary>
+/// What each plan allows (matches the pricing page). null = unlimited. Change the numbers here; nothing else needs editing.
+/// Starter: one user, one godown. Plus and Pro: multiple users and godowns.
+/// Plus adds Expenses; Pro adds Accounts and Financial Statements (those modules will check the plan when built).
+/// </summary>
 public sealed record PlanLimits(int? MaxUsers, int? MaxWarehouses, int? MaxProducts);
 
 public static class PlanCatalog
 {
     public static PlanLimits For(SubscriptionPlan plan) => plan switch
     {
-        SubscriptionPlan.Starter => new PlanLimits(MaxUsers: 3, MaxWarehouses: 1, MaxProducts: 500),
-        SubscriptionPlan.Plus => new PlanLimits(MaxUsers: 10, MaxWarehouses: 3, MaxProducts: 5000),
+        SubscriptionPlan.Starter => new PlanLimits(MaxUsers: 1, MaxWarehouses: 1, MaxProducts: null),
+        SubscriptionPlan.Plus => new PlanLimits(MaxUsers: null, MaxWarehouses: null, MaxProducts: null),
         SubscriptionPlan.Pro => new PlanLimits(MaxUsers: null, MaxWarehouses: null, MaxProducts: null),
         _ => throw new ArgumentOutOfRangeException(nameof(plan)),
     };

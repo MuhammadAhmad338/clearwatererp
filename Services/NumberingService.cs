@@ -10,7 +10,10 @@ public static class DocumentSeries
     public static readonly Series SupplierCode = new("supplier-code", "S-");
     public static readonly Series CustomerReceipt = new("customer-receipt", "RCPT-");
     public static readonly Series SupplierPayment = new("supplier-payment", "PAY-");
-    // Later: SalesInvoice ("INV-"), PurchaseOrder ("PO-"), PurchaseBill ("BILL-")...
+    public static readonly Series PurchaseOrder = new("purchase-order", "PO-");
+    public static readonly Series PurchaseBill = new("purchase-bill", "BILL-");
+    public static readonly Series PurchaseReturn = new("purchase-return", "PRET-");
+    // Later: SalesInvoice ("INV-")...
 
     public sealed record Series(string Name, string Prefix);
 }

@@ -87,7 +87,11 @@ public enum StockMovementType
     AdjustmentOut,
     TransferIn,
     TransferOut,
-    // Added by later modules: Purchase, PurchaseReturn, Sale, SalesReturn, Production...
+    PurchaseReceipt,
+    PurchaseReturn,
+    /// <summary>Reverses the receipt of a voided purchase bill.</summary>
+    PurchaseVoid,
+    // Added by later modules: Sale, SalesReturn...
 }
 
 /// <summary>

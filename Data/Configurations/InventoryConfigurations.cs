@@ -10,6 +10,8 @@ internal static class Precision
     public static PropertyBuilder<decimal> AsQuantity(this PropertyBuilder<decimal> p) => p.HasPrecision(18, 3);
     public static PropertyBuilder<decimal> AsMoney(this PropertyBuilder<decimal> p) => p.HasPrecision(18, 2);
     public static PropertyBuilder<decimal?> AsUnitCost(this PropertyBuilder<decimal?> p) => p.HasPrecision(18, 4);
+    public static PropertyBuilder<decimal> AsUnitCost(this PropertyBuilder<decimal> p) => p.HasPrecision(18, 4);
+    public static PropertyBuilder<decimal> AsPercent(this PropertyBuilder<decimal> p) => p.HasPrecision(5, 2);
 }
 
 public class CategoryConfiguration : IEntityTypeConfiguration<Category>
