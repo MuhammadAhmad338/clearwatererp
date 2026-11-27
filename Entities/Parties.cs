@@ -45,7 +45,12 @@ public enum LedgerEntryType
     PurchaseBill,
     PurchaseBillVoid,
     PurchaseReturn,
-    // Added by later modules: SalesInvoice, SalesReturn...
+    SalesInvoice,
+    SalesInvoiceVoid,
+    /// <summary>Income tax the customer deducts at source on an invoice; reduces what they owe.</summary>
+    WithholdingTax,
+    WithholdingTaxVoid,
+    SalesReturn,
 }
 
 /// <summary>

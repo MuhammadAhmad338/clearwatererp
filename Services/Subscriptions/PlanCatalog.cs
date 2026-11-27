@@ -9,8 +9,40 @@ namespace ClearwaterERP.Api.Services.Subscriptions;
 /// </summary>
 public sealed record PlanLimits(int? MaxUsers, int? MaxWarehouses, int? MaxProducts);
 
+/// <summary>Modules sold on some plans only. Gate a controller with [RequiresFeature(PlanFeature.X)].</summary>
+public enum PlanFeature
+{
+    Expenses,
+    Accounts,
+    FinancialStatements,
+    Manufacturing,
+    Contracts,
+    Payroll,
+    Cheques,
+}
+
 public static class PlanCatalog
 {
+    /// <summary>The cheapest plan that includes each feature. Change it here; nothing else needs editing.</summary>
+    private static readonly Dictionary<PlanFeature, SubscriptionPlan> MinimumPlan = new()
+    {
+        [PlanFeature.Expenses] = SubscriptionPlan.Plus,
+        [PlanFeature.Accounts] = SubscriptionPlan.Pro,
+        [PlanFeature.FinancialStatements] = SubscriptionPlan.Pro,
+        // Industry modules (furniture / manufacturing): Pro only.
+        [PlanFeature.Manufacturing] = SubscriptionPlan.Pro,
+        [PlanFeature.Contracts] = SubscriptionPlan.Pro,
+        [PlanFeature.Payroll] = SubscriptionPlan.Pro,
+        [PlanFeature.Cheques] = SubscriptionPlan.Pro,
+    };
+
+    public static bool Includes(SubscriptionPlan plan, PlanFeature feature) => plan >= MinimumPlan[feature];
+
+    public static SubscriptionPlan MinimumPlanFor(PlanFeature feature) => MinimumPlan[feature];
+
+    public static IReadOnlyList<string> FeaturesOf(SubscriptionPlan plan) =>
+        Enum.GetValues<PlanFeature>().Where(f => Includes(plan, f)).Select(f => f.ToString()).ToList();
+
     public static PlanLimits For(SubscriptionPlan plan) => plan switch
     {
         SubscriptionPlan.Starter => new PlanLimits(MaxUsers: 1, MaxWarehouses: 1, MaxProducts: null),

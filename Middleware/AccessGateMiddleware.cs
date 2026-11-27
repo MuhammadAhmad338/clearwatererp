@@ -1,4 +1,6 @@
 using ClearwaterERP.Api.Authorization;
+using ClearwaterERP.Api.Entities;
+using ClearwaterERP.Api.Services.Subscriptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClearwaterERP.Api.Middleware;
@@ -9,6 +11,13 @@ namespace ClearwaterERP.Api.Middleware;
 /// </summary>
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class)]
 public sealed class AllowRestrictedAccessAttribute : Attribute;
+
+/// <summary>Only companies whose plan includes this feature can use the endpoint (403 plan_feature_unavailable otherwise).</summary>
+[AttributeUsage(AttributeTargets.Method | AttributeTargets.Class)]
+public sealed class RequiresFeatureAttribute(PlanFeature feature) : Attribute
+{
+    public PlanFeature Feature { get; } = feature;
+}
 
 /// <summary>
 /// Runs after authentication and authorization and applies two account-wide restrictions:
@@ -39,6 +48,16 @@ public sealed class AccessGateMiddleware(RequestDelegate next)
             await RejectAsync(context, problemDetails, StatusCodes.Status402PaymentRequired,
                 "Your subscription has expired. Your data is safe and can still be viewed; contact us to renew.",
                 ErrorCodes.SubscriptionExpired);
+            return;
+        }
+
+        if (context.GetEndpoint()?.Metadata.GetMetadata<RequiresFeatureAttribute>() is { } required &&
+            !(Enum.TryParse<SubscriptionPlan>(user.FindFirst(AccessClaims.Plan)?.Value, out var plan) &&
+              PlanCatalog.Includes(plan, required.Feature)))
+        {
+            await RejectAsync(context, problemDetails, StatusCodes.Status403Forbidden,
+                $"{required.Feature} is part of the {PlanCatalog.MinimumPlanFor(required.Feature)} plan. Contact us to upgrade.",
+                ErrorCodes.PlanFeatureUnavailable);
             return;
         }
 

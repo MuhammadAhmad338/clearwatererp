@@ -9,6 +9,8 @@ using ClearwaterERP.Api.Services.Parties;
 using ClearwaterERP.Api.Services.Admin;
 using ClearwaterERP.Api.Services.Subscriptions;
 using ClearwaterERP.Api.Services.Purchasing;
+using ClearwaterERP.Api.Services.Sales;
+using ClearwaterERP.Api.Services.Manufacturing;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -69,6 +71,7 @@ builder.Services.AddScoped<PlatformAdminService>();
 
 // Inventory
 builder.Services.AddScoped<StockService>();
+builder.Services.AddScoped<AverageCostService>();
 builder.Services.AddScoped<StockDocumentService>();
 builder.Services.AddScoped<StockReportService>();
 builder.Services.AddScoped<ProductService>();
@@ -86,6 +89,18 @@ builder.Services.AddScoped<PurchaseSupport>();
 builder.Services.AddScoped<PurchaseBillService>();
 builder.Services.AddScoped<PurchaseOrderService>();
 builder.Services.AddScoped<PurchaseReturnService>();
+
+// Sales
+builder.Services.AddScoped<SalesSupport>();
+builder.Services.AddScoped<SalesOrderService>();
+builder.Services.AddScoped<DeliveryChallanService>();
+builder.Services.AddScoped<SalesInvoiceService>();
+builder.Services.AddScoped<SalesReturnService>();
+
+// Manufacturing (Pro)
+builder.Services.AddScoped<BillOfMaterialsService>();
+builder.Services.AddScoped<ProductionOrderService>();
+builder.Services.AddScoped<ManufacturingReportService>();
 
 // ---------- API plumbing ----------
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();

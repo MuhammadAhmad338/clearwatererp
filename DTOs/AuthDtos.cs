@@ -12,6 +12,7 @@ public record AuthResponse(string AccessToken, DateTime ExpiresAt, MeResponse Us
 /// <summary>
 /// mustChangePassword: true → show the change-password screen; every other call returns 403 until then.
 /// subscriptionStatus: Active | Expired (read-only). daysLeft: 0 = last paid day, negative = expired.
+/// features: plan-only modules the company has (Expenses, Manufacturing...). Hide menus for the rest.
 /// </summary>
 public record MeResponse(
     Guid UserId,
@@ -25,4 +26,5 @@ public record MeResponse(
     bool MustChangePassword,
     DateOnly PaidUntil,
     string SubscriptionStatus,
-    int DaysLeft);
+    int DaysLeft,
+    IReadOnlyList<string> Features);

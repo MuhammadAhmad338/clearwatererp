@@ -91,7 +91,25 @@ public enum StockMovementType
     PurchaseReturn,
     /// <summary>Reverses the receipt of a voided purchase bill.</summary>
     PurchaseVoid,
-    // Added by later modules: Sale, SalesReturn...
+    /// <summary>Goods sent out on a delivery challan.</summary>
+    Delivery,
+    /// <summary>Puts back the stock of a voided delivery challan.</summary>
+    DeliveryVoid,
+    /// <summary>Goods sold on an invoice that wasn't billing a challan.</summary>
+    Sale,
+    /// <summary>Puts back the stock of a voided sales invoice.</summary>
+    SaleVoid,
+    SalesReturn,
+    /// <summary>Raw material store → WIP for a production order (out of one, into the other).</summary>
+    ProductionIssue,
+    /// <summary>Unused material WIP → raw material store.</summary>
+    ProductionReturn,
+    /// <summary>Components used up from WIP by finished output.</summary>
+    ProductionConsumption,
+    /// <summary>Finished goods received from production.</summary>
+    ProductionOutput,
+    /// <summary>Leftover WIP written off when a production order is completed.</summary>
+    ProductionWastage,
 }
 
 /// <summary>

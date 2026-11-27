@@ -27,6 +27,8 @@ public sealed class ForbiddenException(string message, string code) : AppExcepti
 public static class ErrorCodes
 {
     public const string PlanLimitReached = "plan_limit_reached";
+    /// <summary>The module isn't part of the company's plan.</summary>
+    public const string PlanFeatureUnavailable = "plan_feature_unavailable";
     public const string SubscriptionExpired = "subscription_expired";
     public const string PasswordChangeRequired = "password_change_required";
     public const string RegistrationDisabled = "registration_disabled";
