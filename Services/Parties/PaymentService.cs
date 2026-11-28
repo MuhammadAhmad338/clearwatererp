@@ -26,25 +26,8 @@ public sealed class PaymentService(
 
         var payment = await db.InTransactionAsync(async () =>
         {
-            var series = type == PartyType.Customer ? DocumentSeries.CustomerReceipt : DocumentSeries.SupplierPayment;
-            var payment = new Payment
-            {
-                Number = await numbering.NextAsync(series, ct),
-                PartyId = party.Id,
-                PaymentDate = request.PaymentDate ?? PartyLedgerService.Today,
-                Amount = request.Amount,
-                Method = request.Method,
-                Reference = Clean(request.Reference),
-                Note = Clean(request.Note),
-                CreatedByUserId = currentUser.UserId,
-            };
-            db.Payments.Add(payment);
-
-            // A payment always reduces what is owed (receipt from customer / payment to supplier).
-            // Paying more than the balance is allowed; the extra becomes an advance.
-            ledger.Post(party, LedgerEntryType.Payment, -payment.Amount, payment.PaymentDate,
-                PaymentReference, payment.Id, payment.Number, Describe(payment));
-
+            var payment = await AddAsync(party, request.Amount, request.Method,
+                request.PaymentDate ?? PartyLedgerService.Today, request.Reference, request.Note, ct);
             await db.SaveChangesAsync(ct);
             return payment;
         }, ct);
@@ -53,26 +36,64 @@ public sealed class PaymentService(
     }
 
     /// <summary>
-    /// Cancels a payment entered by mistake (or a bounced cheque). The payment is kept and marked
-    /// void, and a reversing ledger entry dated today puts the balance back.
+    /// Cancels a payment entered by mistake. The payment is kept and marked void, and a reversing
+    /// ledger entry dated today puts the balance back. Payments created by clearing a cheque are
+    /// undone by bouncing the cheque instead.
     /// </summary>
     public async Task<PaymentDto> VoidAsync(PartyType type, Guid partyId, Guid paymentId, VoidPaymentRequest request, CancellationToken ct)
     {
         var party = await parties.FindAsync(type, partyId, ct);
         var payment = await db.Payments.FirstOrDefaultAsync(p => p.Id == paymentId && p.PartyId == partyId, ct)
                       ?? throw new NotFoundException("Payment not found.");
+        if (await db.Cheques.AnyAsync(c => c.PaymentId == payment.Id, ct))
+            throw new BusinessRuleException($"Payment {payment.Number} came from a cheque. Mark the cheque as bounced instead.");
+
+        Void(party, payment, request.Reason);
+
+        await db.SaveChangesAsync(ct); // one SaveChanges = payment flag and reversal commit together
+        return await GetAsync(type, payment.Id, ct);
+    }
+
+    /// <summary>
+    /// Adds a payment and its ledger entry to the context without saving. Call inside a transaction
+    /// (the number comes from NumberingService). Used by RecordAsync and by cheque clearing.
+    /// </summary>
+    internal async Task<Payment> AddAsync(Party party, decimal amount, PaymentMethod method, DateOnly date,
+        string? reference, string? note, CancellationToken ct)
+    {
+        var series = party.Type == PartyType.Customer ? DocumentSeries.CustomerReceipt : DocumentSeries.SupplierPayment;
+        var payment = new Payment
+        {
+            Number = await numbering.NextAsync(series, ct),
+            PartyId = party.Id,
+            PaymentDate = date,
+            Amount = amount,
+            Method = method,
+            Reference = Clean(reference),
+            Note = Clean(note),
+            CreatedByUserId = currentUser.UserId,
+        };
+        db.Payments.Add(payment);
+
+        // A payment always reduces what is owed (receipt from customer / payment to supplier).
+        // Paying more than the balance is allowed; the extra becomes an advance.
+        ledger.Post(party, LedgerEntryType.Payment, -payment.Amount, payment.PaymentDate,
+            PaymentReference, payment.Id, payment.Number, Describe(payment));
+        return payment;
+    }
+
+    /// <summary>Marks a payment void and posts the reversal (dated today unless given), without saving.</summary>
+    internal void Void(Party party, Payment payment, string reason, DateOnly? reversalDate = null)
+    {
         if (payment.IsVoided)
             throw new BusinessRuleException($"Payment {payment.Number} is already void.");
 
         payment.IsVoided = true;
         payment.VoidedAt = DateTime.UtcNow;
-        payment.VoidReason = request.Reason.Trim();
+        payment.VoidReason = reason.Trim();
 
-        ledger.Post(party, LedgerEntryType.PaymentVoid, payment.Amount, PartyLedgerService.Today,
-            PaymentReference, payment.Id, payment.Number, $"Void {payment.Number}: {payment.VoidReason}");
-
-        await db.SaveChangesAsync(ct); // one SaveChanges = payment flag and reversal commit together
-        return await GetAsync(type, payment.Id, ct);
+        ledger.Post(party, LedgerEntryType.PaymentVoid, payment.Amount, reversalDate ?? PartyLedgerService.Today,
+            PaymentReference, payment.Id, payment.Number, Truncate($"Void {payment.Number}: {payment.VoidReason}", 500));
     }
 
     public async Task<PagedResult<PaymentDto>> ListAsync(PartyType type, PaymentQuery query, CancellationToken ct)
@@ -110,6 +131,8 @@ public sealed class PaymentService(
 
     private static string Describe(Payment p) =>
         p.Reference is null ? $"{p.Method} payment" : $"{p.Method} payment, ref {p.Reference}";
+
+    private static string Truncate(string value, int max) => value.Length <= max ? value : value[..max];
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

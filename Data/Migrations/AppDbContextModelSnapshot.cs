@@ -224,6 +224,214 @@ namespace ClearwaterERP.Api.Data.Migrations
                     b.ToTable("categories", (string)null);
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Cheque", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("bank_name");
+
+                    b.Property<int>("BounceCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("bounce_count");
+
+                    b.Property<string>("BounceReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("bounce_reason");
+
+                    b.Property<DateOnly?>("BouncedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("bounced_on");
+
+                    b.Property<string>("BranchName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("branch_name");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateOnly?>("CancelledOn")
+                        .HasColumnType("date")
+                        .HasColumnName("cancelled_on");
+
+                    b.Property<DateOnly>("ChequeDate")
+                        .HasColumnType("date")
+                        .HasColumnName("cheque_date");
+
+                    b.Property<string>("ChequeNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("cheque_number");
+
+                    b.Property<DateOnly?>("ClearedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("cleared_on");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<string>("DepositAccount")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("deposit_account");
+
+                    b.Property<DateOnly?>("DepositedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("deposited_on");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("direction");
+
+                    b.Property<DateOnly>("IssueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("issue_date");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("number");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cheques");
+
+                    b.HasIndex("PartyId")
+                        .HasDatabaseName("ix_cheques_party_id");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cheques_payment_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_cheques_tenant_id");
+
+                    b.HasIndex("TenantId", "ChequeNumber")
+                        .HasDatabaseName("ix_cheques_tenant_id_cheque_number");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cheques_tenant_id_number");
+
+                    b.HasIndex("TenantId", "PartyId")
+                        .HasDatabaseName("ix_cheques_tenant_id_party_id");
+
+                    b.HasIndex("TenantId", "Direction", "Status", "ChequeDate")
+                        .HasDatabaseName("ix_cheques_tenant_id_direction_status_cheque_date");
+
+                    b.ToTable("cheques", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_cheques_amount_positive", "amount > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ChequeEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ChequeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cheque_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateOnly>("EventDate")
+                        .HasColumnType("date")
+                        .HasColumnName("event_date");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cheque_events");
+
+                    b.HasIndex("ChequeId")
+                        .HasDatabaseName("ix_cheque_events_cheque_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_cheque_events_tenant_id");
+
+                    b.HasIndex("TenantId", "ChequeId")
+                        .HasDatabaseName("ix_cheque_events_tenant_id_cheque_id");
+
+                    b.ToTable("cheque_events", (string)null);
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.DeliveryChallan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2943,6 +3151,52 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasConstraintName("fk_categories_tenants_tenant_id");
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Cheque", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Party", "Party")
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheques_parties_party_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Payment", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cheques_payments_payment_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheques_tenants_tenant_id");
+
+                    b.Navigation("Party");
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ChequeEvent", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Cheque", "Cheque")
+                        .WithMany("Events")
+                        .HasForeignKey("ChequeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheque_events_cheques_cheque_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheque_events_tenants_tenant_id");
+
+                    b.Navigation("Cheque");
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.DeliveryChallan", b =>
                 {
                     b.HasOne("ClearwaterERP.Api.Entities.Party", "Customer")
@@ -3730,6 +3984,11 @@ namespace ClearwaterERP.Api.Data.Migrations
             modelBuilder.Entity("ClearwaterERP.Api.Entities.BillOfMaterials", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Cheque", b =>
+                {
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("ClearwaterERP.Api.Entities.DeliveryChallan", b =>

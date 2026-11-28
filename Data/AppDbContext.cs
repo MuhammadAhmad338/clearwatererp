@@ -25,6 +25,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<PartyLedgerEntry> PartyLedgerEntries => Set<PartyLedgerEntry>();
     public DbSet<Payment> Payments => Set<Payment>();
 
+    // Cheques (Pro)
+    public DbSet<Cheque> Cheques => Set<Cheque>();
+    public DbSet<ChequeEvent> ChequeEvents => Set<ChequeEvent>();
+
     // Purchasing
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
     public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();

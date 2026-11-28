@@ -11,6 +11,7 @@ using ClearwaterERP.Api.Services.Subscriptions;
 using ClearwaterERP.Api.Services.Purchasing;
 using ClearwaterERP.Api.Services.Sales;
 using ClearwaterERP.Api.Services.Manufacturing;
+using ClearwaterERP.Api.Services.Cheques;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -101,6 +102,9 @@ builder.Services.AddScoped<SalesReturnService>();
 builder.Services.AddScoped<BillOfMaterialsService>();
 builder.Services.AddScoped<ProductionOrderService>();
 builder.Services.AddScoped<ManufacturingReportService>();
+
+// Cheques (Pro)
+builder.Services.AddScoped<ChequeService>();
 
 // ---------- API plumbing ----------
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();

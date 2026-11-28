@@ -57,6 +57,11 @@ public static class Permissions
     /// <summary>Issue and return material, receive finished output, complete orders: the actions that move stock.</summary>
     public const string ManufacturingProduce = "manufacturing.produce";
 
+    /// <summary>See the cheque register and due/post-dated cheque summary. (Pro plan)</summary>
+    public const string ChequesView = "cheques.view";
+    /// <summary>Record, edit, deposit, clear, bounce and cancel cheques. Clearing and bouncing change party balances.</summary>
+    public const string ChequesManage = "cheques.manage";
+
     public static readonly IReadOnlyList<string> All =
     [
         TenantManage,
@@ -84,6 +89,8 @@ public static class Permissions
         ManufacturingView,
         ManufacturingManage,
         ManufacturingProduce,
+        ChequesView,
+        ChequesManage,
     ];
 
     public const string ClaimType = "permission";

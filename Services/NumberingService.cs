@@ -19,6 +19,8 @@ public static class DocumentSeries
     public static readonly Series SalesReturn = new("sales-return", "SRET-");
     public static readonly Series BillOfMaterials = new("bom-code", "BOM-");
     public static readonly Series ProductionOrder = new("production-order", "PRD-");
+    public static readonly Series ChequeReceived = new("cheque-received", "CHR-");
+    public static readonly Series ChequeIssued = new("cheque-issued", "CHI-");
 
     public sealed record Series(string Name, string Prefix);
 }
