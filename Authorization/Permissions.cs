@@ -62,6 +62,11 @@ public static class Permissions
     /// <summary>Record, edit, deposit, clear, bounce and cancel cheques. Clearing and bouncing change party balances.</summary>
     public const string ChequesManage = "cheques.manage";
 
+    /// <summary>See employees, salaries, loans, pay runs and payslips. Salaries are sensitive: grant carefully. (Pro plan)</summary>
+    public const string PayrollView = "payroll.view";
+    /// <summary>Manage employees and loans, prepare, finalise and reopen pay runs, and mark payslips paid.</summary>
+    public const string PayrollManage = "payroll.manage";
+
     public static readonly IReadOnlyList<string> All =
     [
         TenantManage,
@@ -91,6 +96,8 @@ public static class Permissions
         ManufacturingProduce,
         ChequesView,
         ChequesManage,
+        PayrollView,
+        PayrollManage,
     ];
 
     public const string ClaimType = "permission";

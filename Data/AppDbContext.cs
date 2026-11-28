@@ -29,6 +29,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<Cheque> Cheques => Set<Cheque>();
     public DbSet<ChequeEvent> ChequeEvents => Set<ChequeEvent>();
 
+    // Payroll (Pro)
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<EmployeeLoan> EmployeeLoans => Set<EmployeeLoan>();
+    public DbSet<PayRun> PayRuns => Set<PayRun>();
+    public DbSet<Payslip> Payslips => Set<Payslip>();
+    public DbSet<PayslipLoanRecovery> PayslipLoanRecoveries => Set<PayslipLoanRecovery>();
+
     // Purchasing
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
     public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
