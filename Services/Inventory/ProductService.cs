@@ -11,7 +11,7 @@ namespace ClearwaterERP.Api.Services.Inventory;
 public sealed class ProductService(AppDbContext db, PlanLimitService limits)
 {
     private static readonly Expression<Func<Product, ProductDto>> ToDto = p => new ProductDto(
-        p.Id, p.Sku, p.Barcode, p.Name, p.Description, p.Type,
+        p.Id, p.Sku, p.Barcode, p.Name, p.Description, p.Type, p.Kind,
         p.CategoryId, p.Category != null ? p.Category.Name : null,
         p.UnitId, p.Unit.Symbol,
         p.CostPrice, p.SalePrice, p.ReorderLevel, p.IsActive,
@@ -25,6 +25,7 @@ public sealed class ProductService(AppDbContext db, PlanLimitService limits)
 
         if (query.CategoryId is { } categoryId) products = products.Where(p => p.CategoryId == categoryId);
         if (query.Type is { } type) products = products.Where(p => p.Type == type);
+        if (query.Kind is { Count: > 0 } kinds) products = products.Where(p => p.Kind != null && kinds.Contains(p.Kind.Value));
         if (Search.Pattern(query.Search) is { } pattern)
         {
             products = products.Where(p =>
@@ -122,6 +123,7 @@ public sealed class ProductService(AppDbContext db, PlanLimitService limits)
         product.Name = request.Name.Trim();
         product.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
         product.Type = request.Type;
+        product.Kind = request.Type == ProductType.Stock ? request.Kind ?? ProductKind.TradingGood : null;
         product.CategoryId = request.CategoryId;
         product.UnitId = request.UnitId;
         product.CostPrice = request.CostPrice;

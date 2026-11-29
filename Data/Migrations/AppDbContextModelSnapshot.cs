@@ -1525,6 +1525,11 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
 
+                    b.Property<string>("Kind")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1581,6 +1586,9 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_products_tenant_id_barcode")
                         .HasFilter("barcode IS NOT NULL");
+
+                    b.HasIndex("TenantId", "Kind")
+                        .HasDatabaseName("ix_products_tenant_id_kind");
 
                     b.HasIndex("TenantId", "Name")
                         .HasDatabaseName("ix_products_tenant_id_name");

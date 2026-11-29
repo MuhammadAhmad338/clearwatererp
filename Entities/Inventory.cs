@@ -28,6 +28,20 @@ public class Warehouse : TenantEntity
     public bool IsActive { get; set; } = true;
 }
 
+/// <summary>
+/// What a stock product is for. It only drives filtering and suggestions (product vs raw material pages,
+/// pickers, stock reports); nothing is blocked by it, so leftover raw material can still be sold.
+/// </summary>
+public enum ProductKind
+{
+    /// <summary>Bought to be used in production (wood, foam, fabric...).</summary>
+    RawMaterial,
+    /// <summary>Made in-house from a BOM.</summary>
+    FinishedGood,
+    /// <summary>Bought and resold as is.</summary>
+    TradingGood,
+}
+
 public enum ProductType
 {
     /// <summary>A physical item whose stock is tracked.</summary>
@@ -47,6 +61,8 @@ public class Product : TenantEntity
     public required string Name { get; set; }
     public string? Description { get; set; }
     public ProductType Type { get; set; } = ProductType.Stock;
+    /// <summary>Stock products only; null for services.</summary>
+    public ProductKind? Kind { get; set; } = ProductKind.TradingGood;
 
     public Guid? CategoryId { get; set; }
     public Category? Category { get; set; }

@@ -22,6 +22,7 @@ public record ProductDto(
     string Name,
     string? Description,
     ProductType Type,
+    ProductKind? Kind,
     Guid? CategoryId,
     string? CategoryName,
     Guid UnitId,
@@ -33,6 +34,7 @@ public record ProductDto(
     decimal OnHand,
     DateTime CreatedAt);
 
+/// <summary>Kind: stock products only, defaults to TradingGood when omitted. Ignored (stored as null) for services.</summary>
 public record SaveProductRequest(
     string Sku,
     string? Barcode,
@@ -44,7 +46,8 @@ public record SaveProductRequest(
     decimal CostPrice,
     decimal SalePrice,
     decimal ReorderLevel,
-    bool IsActive = true);
+    bool IsActive = true,
+    ProductKind? Kind = null);
 
 public class ProductQuery : PagedQuery
 {
@@ -52,6 +55,8 @@ public class ProductQuery : PagedQuery
     public string? Search { get; set; }
     public Guid? CategoryId { get; set; }
     public ProductType? Type { get; set; }
+    /// <summary>Any of these kinds: ?kind=FinishedGood&amp;kind=TradingGood. Services (no kind) are left out when set.</summary>
+    public List<ProductKind>? Kind { get; set; }
     /// <summary>Leave empty for active products only; false for inactive only.</summary>
     public bool? IsActive { get; set; }
 }
@@ -65,7 +70,8 @@ public record StockLevelDto(
     string WarehouseCode,
     string WarehouseName,
     decimal Quantity,
-    string UnitSymbol);
+    string UnitSymbol,
+    ProductKind? ProductKind);
 
 public class StockLevelQuery : PagedQuery
 {
@@ -75,6 +81,8 @@ public class StockLevelQuery : PagedQuery
     public string? Search { get; set; }
     /// <summary>Include rows whose quantity is 0.</summary>
     public bool IncludeZero { get; set; }
+    /// <summary>Any of these product kinds: ?kind=RawMaterial.</summary>
+    public List<ProductKind>? Kind { get; set; }
 }
 
 public record StockMovementDto(
@@ -92,7 +100,8 @@ public record StockMovementDto(
     string ReferenceType,
     Guid ReferenceId,
     string? Note,
-    string? CreatedBy);
+    string? CreatedBy,
+    ProductKind? ProductKind);
 
 public class StockMovementQuery : PagedQuery
 {
@@ -102,9 +111,17 @@ public class StockMovementQuery : PagedQuery
     public Guid? ReferenceId { get; set; }
     public DateTime? From { get; set; }
     public DateTime? To { get; set; }
+    /// <summary>Any of these product kinds: ?kind=RawMaterial.</summary>
+    public List<ProductKind>? Kind { get; set; }
 }
 
-public record LowStockDto(Guid ProductId, string Sku, string Name, string UnitSymbol, decimal OnHand, decimal ReorderLevel);
+public record LowStockDto(Guid ProductId, string Sku, string Name, string UnitSymbol, decimal OnHand, decimal ReorderLevel, ProductKind? ProductKind);
+
+public class LowStockQuery
+{
+    /// <summary>Any of these product kinds: ?kind=RawMaterial.</summary>
+    public List<ProductKind>? Kind { get; set; }
+}
 
 /// <summary>
 /// Opening stock or a stock adjustment in one warehouse.
