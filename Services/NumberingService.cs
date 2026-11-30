@@ -13,7 +13,17 @@ public static class DocumentSeries
     public static readonly Series PurchaseOrder = new("purchase-order", "PO-");
     public static readonly Series PurchaseBill = new("purchase-bill", "BILL-");
     public static readonly Series PurchaseReturn = new("purchase-return", "PRET-");
-    // Later: SalesInvoice ("INV-")...
+    public static readonly Series SalesOrder = new("sales-order", "SO-");
+    public static readonly Series DeliveryChallan = new("delivery-challan", "DC-");
+    public static readonly Series SalesInvoice = new("sales-invoice", "INV-");
+    public static readonly Series SalesReturn = new("sales-return", "SRET-");
+    public static readonly Series BillOfMaterials = new("bom-code", "BOM-");
+    public static readonly Series ProductionOrder = new("production-order", "PRD-");
+    public static readonly Series ChequeReceived = new("cheque-received", "CHR-");
+    public static readonly Series ChequeIssued = new("cheque-issued", "CHI-");
+    public static readonly Series EmployeeCode = new("employee-code", "E-");
+    public static readonly Series EmployeeLoan = new("employee-loan", "LOAN-");
+    public static readonly Series PayRun = new("pay-run", "SAL-");
 
     public sealed record Series(string Name, string Prefix);
 }

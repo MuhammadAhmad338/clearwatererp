@@ -140,9 +140,14 @@ public sealed class PartyService(AppDbContext db, PartyLedgerService ledger, Num
             opening = PartyLedgerService.Owed(type, await before.SumAsync(e => e.Debit, ct), await before.SumAsync(e => e.Credit, ct));
         }
 
+        // Entries saved together (an invoice and its withholding tax) share CreatedAt, and v7 ids aren't
+        // ordered within one millisecond, so put the entry that raises the balance first. Otherwise the
+        // running balance could dip for a line before the invoice it belongs to.
         var inRange = await entries
             .Where(e => (from == null || e.EntryDate >= from) && (to == null || e.EntryDate <= to))
-            .OrderBy(e => e.EntryDate).ThenBy(e => e.CreatedAt).ThenBy(e => e.Id)
+            .OrderBy(e => e.EntryDate).ThenBy(e => e.CreatedAt)
+            .ThenByDescending(e => type == PartyType.Customer ? e.Debit : e.Credit)
+            .ThenBy(e => e.Id)
             .ToListAsync(ct);
 
         var running = opening;

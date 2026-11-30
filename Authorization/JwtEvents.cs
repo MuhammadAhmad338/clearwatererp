@@ -51,7 +51,7 @@ public static class JwtEvents
             .AsNoTracking()
             .Where(u => u.Id == userId && u.TenantId == tenantId && u.IsActive)
             .Join(db.Tenants.Where(t => t.IsActive), u => u.TenantId, t => t.Id,
-                (u, t) => new { u.Role.IsSystem, u.Role.Permissions, u.MustChangePassword, t.PaidUntil })
+                (u, t) => new { u.Role.IsSystem, u.Role.Permissions, u.MustChangePassword, t.PaidUntil, t.Plan })
             .FirstOrDefaultAsync(ct);
 
         if (account is null)
@@ -63,7 +63,8 @@ public static class JwtEvents
         foreach (var permission in RolePermissions.Effective(account.IsSystem, account.Permissions))
             identity.AddClaim(new Claim(Permissions.ClaimType, permission));
 
-        // AccessGateMiddleware reads these two.
+        // AccessGateMiddleware reads these.
+        identity.AddClaim(new Claim(AccessClaims.Plan, account.Plan.ToString()));
         if (account.MustChangePassword)
             identity.AddClaim(new Claim(AccessClaims.MustChangePassword, "true"));
         if (account.PaidUntil < Subscription.Today)

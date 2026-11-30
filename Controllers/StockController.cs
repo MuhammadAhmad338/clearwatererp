@@ -25,8 +25,8 @@ public class StockController(StockReportService reports, StockDocumentService do
     /// <summary>Products at or below their reorder level, most urgent first.</summary>
     [HttpGet("low")]
     [HasPermission(Permissions.InventoryView)]
-    public async Task<ActionResult<List<LowStockDto>>> LowStock(CancellationToken ct) =>
-        Ok(await reports.GetLowStockAsync(ct));
+    public async Task<ActionResult<List<LowStockDto>>> LowStock([FromQuery] LowStockQuery query, CancellationToken ct) =>
+        Ok(await reports.GetLowStockAsync(query, ct));
 
     /// <summary>
     /// Post opening stock (isOpeningStock: true) or an adjustment such as a count correction, damage or loss.

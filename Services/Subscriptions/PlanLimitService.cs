@@ -43,7 +43,8 @@ public sealed class PlanLimitService(AppDbContext db, ICurrentUser currentUser)
             status.ToString(),
             Subscription.DaysLeft(tenant.PaidUntil),
             status != SubscriptionStatus.Active,
-            usage);
+            usage,
+            PlanCatalog.FeaturesOf(tenant.Plan));
     }
 
     private async Task<Tenant> LoadTenantAsync(CancellationToken ct)

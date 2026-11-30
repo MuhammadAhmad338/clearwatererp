@@ -41,6 +41,32 @@ public static class Permissions
     /// <summary>Post and void bills and record returns: the actions that change stock and supplier balances.</summary>
     public const string PurchasesPost = "purchases.post";
 
+    /// <summary>See sales orders, delivery challans, invoices and returns.</summary>
+    public const string SalesView = "sales.view";
+    /// <summary>Create and edit sales orders and draft challans and invoices.</summary>
+    public const string SalesManage = "sales.manage";
+    /// <summary>Post and void delivery challans (gate passes): takes stock out. For storekeepers.</summary>
+    public const string SalesDispatch = "sales.dispatch";
+    /// <summary>Post and void invoices and record returns: the actions that change customer balances.</summary>
+    public const string SalesPost = "sales.post";
+
+    /// <summary>See BOMs, production orders and wastage reports. (Pro plan)</summary>
+    public const string ManufacturingView = "manufacturing.view";
+    /// <summary>Create and edit BOMs and production orders; release and cancel orders.</summary>
+    public const string ManufacturingManage = "manufacturing.manage";
+    /// <summary>Issue and return material, receive finished output, complete orders: the actions that move stock.</summary>
+    public const string ManufacturingProduce = "manufacturing.produce";
+
+    /// <summary>See the cheque register and due/post-dated cheque summary. (Pro plan)</summary>
+    public const string ChequesView = "cheques.view";
+    /// <summary>Record, edit, deposit, clear, bounce and cancel cheques. Clearing and bouncing change party balances.</summary>
+    public const string ChequesManage = "cheques.manage";
+
+    /// <summary>See employees, salaries, loans, pay runs and payslips. Salaries are sensitive: grant carefully. (Pro plan)</summary>
+    public const string PayrollView = "payroll.view";
+    /// <summary>Manage employees and loans, prepare, finalise and reopen pay runs, and mark payslips paid.</summary>
+    public const string PayrollManage = "payroll.manage";
+
     public static readonly IReadOnlyList<string> All =
     [
         TenantManage,
@@ -61,6 +87,17 @@ public static class Permissions
         PurchasesView,
         PurchasesManage,
         PurchasesPost,
+        SalesView,
+        SalesManage,
+        SalesDispatch,
+        SalesPost,
+        ManufacturingView,
+        ManufacturingManage,
+        ManufacturingProduce,
+        ChequesView,
+        ChequesManage,
+        PayrollView,
+        PayrollManage,
     ];
 
     public const string ClaimType = "permission";

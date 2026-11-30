@@ -28,6 +28,20 @@ public class Warehouse : TenantEntity
     public bool IsActive { get; set; } = true;
 }
 
+/// <summary>
+/// What a stock product is for. It only drives filtering and suggestions (product vs raw material pages,
+/// pickers, stock reports); nothing is blocked by it, so leftover raw material can still be sold.
+/// </summary>
+public enum ProductKind
+{
+    /// <summary>Bought to be used in production (wood, foam, fabric...).</summary>
+    RawMaterial,
+    /// <summary>Made in-house from a BOM.</summary>
+    FinishedGood,
+    /// <summary>Bought and resold as is.</summary>
+    TradingGood,
+}
+
 public enum ProductType
 {
     /// <summary>A physical item whose stock is tracked.</summary>
@@ -47,6 +61,8 @@ public class Product : TenantEntity
     public required string Name { get; set; }
     public string? Description { get; set; }
     public ProductType Type { get; set; } = ProductType.Stock;
+    /// <summary>Stock products only; null for services.</summary>
+    public ProductKind? Kind { get; set; } = ProductKind.TradingGood;
 
     public Guid? CategoryId { get; set; }
     public Category? Category { get; set; }
@@ -91,7 +107,25 @@ public enum StockMovementType
     PurchaseReturn,
     /// <summary>Reverses the receipt of a voided purchase bill.</summary>
     PurchaseVoid,
-    // Added by later modules: Sale, SalesReturn...
+    /// <summary>Goods sent out on a delivery challan.</summary>
+    Delivery,
+    /// <summary>Puts back the stock of a voided delivery challan.</summary>
+    DeliveryVoid,
+    /// <summary>Goods sold on an invoice that wasn't billing a challan.</summary>
+    Sale,
+    /// <summary>Puts back the stock of a voided sales invoice.</summary>
+    SaleVoid,
+    SalesReturn,
+    /// <summary>Raw material store → WIP for a production order (out of one, into the other).</summary>
+    ProductionIssue,
+    /// <summary>Unused material WIP → raw material store.</summary>
+    ProductionReturn,
+    /// <summary>Components used up from WIP by finished output.</summary>
+    ProductionConsumption,
+    /// <summary>Finished goods received from production.</summary>
+    ProductionOutput,
+    /// <summary>Leftover WIP written off when a production order is completed.</summary>
+    ProductionWastage,
 }
 
 /// <summary>

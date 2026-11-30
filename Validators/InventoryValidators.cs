@@ -44,6 +44,7 @@ public class SaveProductRequestValidator : AbstractValidator<SaveProductRequest>
         RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
         RuleFor(x => x.Description).MaximumLength(2000);
         RuleFor(x => x.Type).IsInEnum();
+        RuleFor(x => x.Kind).IsInEnum();
         RuleFor(x => x.UnitId).NotEmpty();
         RuleFor(x => x.CostPrice).GreaterThanOrEqualTo(0).PrecisionScale(18, 2, true);
         RuleFor(x => x.SalePrice).GreaterThanOrEqualTo(0).PrecisionScale(18, 2, true);

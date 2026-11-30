@@ -21,6 +21,7 @@ public sealed class PurchaseBillService(
     AppDbContext db,
     PurchaseSupport support,
     StockService stock,
+    AverageCostService averageCost,
     PartyLedgerService ledger,
     NumberingService numbering,
     ICurrentUser currentUser)
@@ -194,7 +195,7 @@ public sealed class PurchaseBillService(
         var stockLines = await StockLinesAsync(bill.Lines, ct);
         if (stockLines.Count > 0)
         {
-            await UpdateAverageCostsAsync(stockLines, ct);
+            await averageCost.UpdateAsync(stockLines.Select(l => new CostedReceipt(l.ProductId, l.Quantity, l.NetAmount)), ct);
             await stock.ApplyAsync(
                 stockLines.Select(l => new StockChange(l.ProductId, bill.WarehouseId, l.Quantity, StockMovementType.PurchaseReceipt, UnitCostOf(l))).ToList(),
                 BillReference, bill.Id, $"{bill.Number} from {supplier.Name}", ct);
@@ -207,34 +208,6 @@ public sealed class PurchaseBillService(
         bill.Status = PurchaseBillStatus.Posted;
         bill.PostedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
-    }
-
-    /// <summary>
-    /// New cost = (stock on hand × current cost + value received) ÷ (on hand + received), across all warehouses.
-    /// The products are locked first, so two bills for the same product can't both read the old cost.
-    /// </summary>
-    private async Task UpdateAverageCostsAsync(List<PurchaseBillLine> stockLines, CancellationToken ct)
-    {
-        var tenantId = currentUser.TenantId!.Value;
-        var received = stockLines.GroupBy(l => l.ProductId)
-            .Select(g => new { ProductId = g.Key, Quantity = g.Sum(l => l.Quantity), Value = g.Sum(l => l.NetAmount) })
-            .ToList();
-        var ids = received.Select(r => r.ProductId).ToList();
-
-        await db.LockRowsAsync("products", ids, tenantId, ct);
-        var products = await db.Products.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
-        var onHand = await db.StockLevels.Where(s => ids.Contains(s.ProductId))
-            .GroupBy(s => s.ProductId)
-            .Select(g => new { ProductId = g.Key, Quantity = g.Sum(s => s.Quantity) })
-            .ToDictionaryAsync(x => x.ProductId, x => x.Quantity, ct);
-
-        foreach (var r in received)
-        {
-            var product = products[r.ProductId];
-            var existing = Math.Max(0, onHand.GetValueOrDefault(r.ProductId));
-            var cost = (existing * product.CostPrice + r.Value) / (existing + r.Quantity);
-            product.CostPrice = LineAmounts.Round(cost);
-        }
     }
 
     /// <summary>Adds (+1) or removes (-1) this bill's quantities from the purchase order's received quantities.</summary>

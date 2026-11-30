@@ -16,6 +16,7 @@ public sealed class StockReportService(AppDbContext db)
         if (query.WarehouseId is { } warehouseId) levels = levels.Where(s => s.WarehouseId == warehouseId);
         if (query.ProductId is { } productId) levels = levels.Where(s => s.ProductId == productId);
         if (!query.IncludeZero) levels = levels.Where(s => s.Quantity != 0);
+        if (query.Kind is { Count: > 0 } kinds) levels = levels.Where(s => s.Product.Kind != null && kinds.Contains(s.Product.Kind.Value));
         if (Search.Pattern(query.Search) is { } pattern)
         {
             levels = levels.Where(s =>
@@ -31,7 +32,7 @@ public sealed class StockReportService(AppDbContext db)
             .Select(s => new StockLevelDto(
                 s.ProductId, s.Product.Sku, s.Product.Name,
                 s.WarehouseId, s.Warehouse.Code, s.Warehouse.Name,
-                s.Quantity, s.Product.Unit.Symbol))
+                s.Quantity, s.Product.Unit.Symbol, s.Product.Kind))
             .ToListAsync(ct);
 
         return new PagedResult<StockLevelDto>(items, query.Page, query.PageSize, total);
@@ -47,6 +48,7 @@ public sealed class StockReportService(AppDbContext db)
         if (query.ReferenceId is { } referenceId) movements = movements.Where(m => m.ReferenceId == referenceId);
         if (query.From is { } from) movements = movements.Where(m => m.CreatedAt >= from.ToUniversalTime());
         if (query.To is { } to) movements = movements.Where(m => m.CreatedAt < to.ToUniversalTime());
+        if (query.Kind is { Count: > 0 } kinds) movements = movements.Where(m => m.Product.Kind != null && kinds.Contains(m.Product.Kind.Value));
 
         var total = await movements.CountAsync(ct);
         var items = await movements
@@ -66,16 +68,21 @@ public sealed class StockReportService(AppDbContext db)
             .ToListAsync(ct);
 
     /// <summary>Active stock products whose total across all warehouses is at or below their reorder level.</summary>
-    public Task<List<LowStockDto>> GetLowStockAsync(CancellationToken ct) =>
-        db.Products.AsNoTracking()
-            .Where(p => p.IsActive && p.Type == ProductType.Stock && p.ReorderLevel > 0)
+    public Task<List<LowStockDto>> GetLowStockAsync(LowStockQuery query, CancellationToken ct)
+    {
+        var products = db.Products.AsNoTracking()
+            .Where(p => p.IsActive && p.Type == ProductType.Stock && p.ReorderLevel > 0);
+        if (query.Kind is { Count: > 0 } kinds) products = products.Where(p => p.Kind != null && kinds.Contains(p.Kind.Value));
+
+        return products
             // Filter and sort on an anonymous type: EF can't translate conditions on a record's properties.
             .Select(p => new { Product = p, UnitSymbol = p.Unit.Symbol, OnHand = p.StockLevels.Sum(s => s.Quantity) })
             .Where(x => x.OnHand <= x.Product.ReorderLevel)
             .OrderBy(x => x.OnHand / x.Product.ReorderLevel).ThenBy(x => x.Product.Name)
             .Select(x => new LowStockDto(
-                x.Product.Id, x.Product.Sku, x.Product.Name, x.UnitSymbol, x.OnHand, x.Product.ReorderLevel))
+                x.Product.Id, x.Product.Sku, x.Product.Name, x.UnitSymbol, x.OnHand, x.Product.ReorderLevel, x.Product.Kind))
             .ToListAsync(ct);
+    }
 
     private Expression<Func<StockMovement, StockMovementDto>> ToMovementDto => m => new StockMovementDto(
         m.Id, m.CreatedAt,
@@ -83,7 +90,8 @@ public sealed class StockReportService(AppDbContext db)
         m.WarehouseId, m.Warehouse.Code,
         m.Type, m.Quantity, m.BalanceAfter, m.UnitCost,
         m.ReferenceType, m.ReferenceId, m.Note,
-        db.Users.Where(u => u.Id == m.CreatedByUserId).Select(u => u.FullName).FirstOrDefault());
+        db.Users.Where(u => u.Id == m.CreatedByUserId).Select(u => u.FullName).FirstOrDefault(),
+        m.Product.Kind);
 }
 
 /// <summary>Builds safe ILIKE "contains" patterns: % and _ typed by the user are matched literally.</summary>

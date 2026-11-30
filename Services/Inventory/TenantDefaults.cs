@@ -13,5 +13,7 @@ public static class TenantDefaults
         new Unit { TenantId = tenantId, Name = "Kilogram", Symbol = "kg", AllowsDecimals = true },
         new Unit { TenantId = tenantId, Name = "Litre", Symbol = "L", AllowsDecimals = true },
         new Unit { TenantId = tenantId, Name = "Metre", Symbol = "m", AllowsDecimals = true },
+        new Unit { TenantId = tenantId, Name = "Cubic Feet", Symbol = "cft", AllowsDecimals = true },
+        new Unit { TenantId = tenantId, Name = "Sheet", Symbol = "sheet", AllowsDecimals = false },
     ];
 }

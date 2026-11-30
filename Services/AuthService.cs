@@ -111,5 +111,6 @@ public sealed class AuthService(
         user.MustChangePassword,
         tenant.PaidUntil,
         Subscription.StatusOf(tenant.IsActive, tenant.PaidUntil).ToString(),
-        Subscription.DaysLeft(tenant.PaidUntil));
+        Subscription.DaysLeft(tenant.PaidUntil),
+        PlanCatalog.FeaturesOf(tenant.Plan));
 }

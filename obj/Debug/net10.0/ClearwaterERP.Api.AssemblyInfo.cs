@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ClearwaterERP.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8d95a45628af1807d59a6d5279cd6e2427a46fc0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0c1e19ae251f685db9d1d0152d5b5e79b7ba0eb9")]
 [assembly: System.Reflection.AssemblyProductAttribute("ClearwaterERP.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ClearwaterERP.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -23,6 +23,164 @@ namespace ClearwaterERP.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.BillOfMaterials", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_default");
+
+                    b.Property<decimal>("LabourCostPerUnit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("labour_cost_per_unit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<decimal>("OutputQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("output_quantity");
+
+                    b.Property<decimal>("OverheadCostPerUnit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("overhead_cost_per_unit");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bills_of_materials");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_bills_of_materials_product_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_bills_of_materials_tenant_id");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bills_of_materials_tenant_id_code");
+
+                    b.HasIndex("TenantId", "ProductId")
+                        .HasDatabaseName("ix_bills_of_materials_tenant_id_product_id");
+
+                    b.HasIndex(new[] { "TenantId", "ProductId" }, "ix_bills_of_materials_one_default")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bills_of_materials_one_default")
+                        .HasFilter("is_default");
+
+                    b.ToTable("bills_of_materials", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bills_of_materials_costs", "labour_cost_per_unit >= 0 AND overhead_cost_per_unit >= 0");
+
+                            t.HasCheckConstraint("ck_bills_of_materials_output", "output_quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.BillOfMaterialsLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BillOfMaterialsId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bill_of_materials_id");
+
+                    b.Property<Guid>("ComponentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("component_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_number");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("notes");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<decimal>("WastagePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("wastage_percent");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bill_of_materials_lines");
+
+                    b.HasIndex("BillOfMaterialsId")
+                        .HasDatabaseName("ix_bill_of_materials_lines_bill_of_materials_id");
+
+                    b.HasIndex("ComponentId")
+                        .HasDatabaseName("ix_bill_of_materials_lines_component_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_bill_of_materials_lines_tenant_id");
+
+                    b.ToTable("bill_of_materials_lines", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bill_of_materials_lines_quantity", "quantity > 0");
+
+                            t.HasCheckConstraint("ck_bill_of_materials_lines_wastage", "wastage_percent BETWEEN 0 AND 100");
+                        });
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -66,6 +224,397 @@ namespace ClearwaterERP.Api.Data.Migrations
                     b.ToTable("categories", (string)null);
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Cheque", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("bank_name");
+
+                    b.Property<int>("BounceCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("bounce_count");
+
+                    b.Property<string>("BounceReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("bounce_reason");
+
+                    b.Property<DateOnly?>("BouncedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("bounced_on");
+
+                    b.Property<string>("BranchName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("branch_name");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateOnly?>("CancelledOn")
+                        .HasColumnType("date")
+                        .HasColumnName("cancelled_on");
+
+                    b.Property<DateOnly>("ChequeDate")
+                        .HasColumnType("date")
+                        .HasColumnName("cheque_date");
+
+                    b.Property<string>("ChequeNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("cheque_number");
+
+                    b.Property<DateOnly?>("ClearedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("cleared_on");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<string>("DepositAccount")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("deposit_account");
+
+                    b.Property<DateOnly?>("DepositedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("deposited_on");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("direction");
+
+                    b.Property<DateOnly>("IssueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("issue_date");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("number");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cheques");
+
+                    b.HasIndex("PartyId")
+                        .HasDatabaseName("ix_cheques_party_id");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cheques_payment_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_cheques_tenant_id");
+
+                    b.HasIndex("TenantId", "ChequeNumber")
+                        .HasDatabaseName("ix_cheques_tenant_id_cheque_number");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cheques_tenant_id_number");
+
+                    b.HasIndex("TenantId", "PartyId")
+                        .HasDatabaseName("ix_cheques_tenant_id_party_id");
+
+                    b.HasIndex("TenantId", "Direction", "Status", "ChequeDate")
+                        .HasDatabaseName("ix_cheques_tenant_id_direction_status_cheque_date");
+
+                    b.ToTable("cheques", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_cheques_amount_positive", "amount > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ChequeEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ChequeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cheque_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateOnly>("EventDate")
+                        .HasColumnType("date")
+                        .HasColumnName("event_date");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cheque_events");
+
+                    b.HasIndex("ChequeId")
+                        .HasDatabaseName("ix_cheque_events_cheque_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_cheque_events_tenant_id");
+
+                    b.HasIndex("TenantId", "ChequeId")
+                        .HasDatabaseName("ix_cheque_events_tenant_id_cheque_id");
+
+                    b.ToTable("cheque_events", (string)null);
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.DeliveryChallan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("ChallanDate")
+                        .HasColumnType("date")
+                        .HasColumnName("challan_date");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("DeliveryAddress")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("delivery_address");
+
+                    b.Property<string>("DriverName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("driver_name");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("Number")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("number");
+
+                    b.Property<DateTime?>("PostedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("posted_at");
+
+                    b.Property<Guid?>("SalesOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_order_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("VehicleNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("vehicle_number");
+
+                    b.Property<string>("VoidReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("void_reason");
+
+                    b.Property<DateTime?>("VoidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("voided_at");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("warehouse_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_delivery_challans");
+
+                    b.HasIndex("CustomerId")
+                        .HasDatabaseName("ix_delivery_challans_customer_id");
+
+                    b.HasIndex("SalesOrderId")
+                        .HasDatabaseName("ix_delivery_challans_sales_order_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_delivery_challans_tenant_id");
+
+                    b.HasIndex("WarehouseId")
+                        .HasDatabaseName("ix_delivery_challans_warehouse_id");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_delivery_challans_tenant_id_number")
+                        .HasFilter("number IS NOT NULL");
+
+                    b.HasIndex("TenantId", "SalesOrderId")
+                        .HasDatabaseName("ix_delivery_challans_tenant_id_sales_order_id");
+
+                    b.HasIndex("TenantId", "CustomerId", "ChallanDate")
+                        .HasDatabaseName("ix_delivery_challans_tenant_id_customer_id_challan_date");
+
+                    b.ToTable("delivery_challans", (string)null);
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.DeliveryChallanLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DeliveryChallanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivery_challan_id");
+
+                    b.Property<decimal>("InvoicedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("invoiced_quantity");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_number");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid?>("SalesOrderLineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_order_line_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("unit_cost");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_delivery_challan_lines");
+
+                    b.HasIndex("DeliveryChallanId")
+                        .HasDatabaseName("ix_delivery_challan_lines_delivery_challan_id");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_delivery_challan_lines_product_id");
+
+                    b.HasIndex("SalesOrderLineId")
+                        .HasDatabaseName("ix_delivery_challan_lines_sales_order_line_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_delivery_challan_lines_tenant_id");
+
+                    b.ToTable("delivery_challan_lines", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_delivery_challan_lines_quantity", "quantity > 0 AND invoiced_quantity >= 0 AND invoiced_quantity <= quantity");
+                        });
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.DocumentSequence", b =>
                 {
                     b.Property<Guid>("Id")
@@ -106,6 +655,226 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasDatabaseName("ix_document_sequences_tenant_id_name");
 
                     b.ToTable("document_sequences", (string)null);
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Employee", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("address");
+
+                    b.Property<string>("BankAccount")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("bank_account");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Department")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("department");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("designation");
+
+                    b.Property<DateOnly>("JoinDate")
+                        .HasColumnType("date")
+                        .HasColumnName("join_date");
+
+                    b.Property<DateOnly?>("LeftOn")
+                        .HasColumnType("date")
+                        .HasColumnName("left_on");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NationalId")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("national_id");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<decimal>("OvertimeRatePerHour")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("overtime_rate_per_hour");
+
+                    b.Property<string>("PayFrequency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("pay_frequency");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("phone");
+
+                    b.Property<decimal>("Salary")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("salary");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_employees");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employees_tenant_id");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_employees_tenant_id_code");
+
+                    b.HasIndex("TenantId", "Name")
+                        .HasDatabaseName("ix_employees_tenant_id_name");
+
+                    b.ToTable("employees", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_employees_amounts", "salary >= 0 AND overtime_rate_per_hour >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.EmployeeLoan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateOnly?>("CancelledOn")
+                        .HasColumnType("date")
+                        .HasColumnName("cancelled_on");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<decimal>("InstalmentAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("instalment_amount");
+
+                    b.Property<DateOnly>("LoanDate")
+                        .HasColumnType("date")
+                        .HasColumnName("loan_date");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("method");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("number");
+
+                    b.Property<decimal>("Recovered")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("recovered");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reference");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_employee_loans");
+
+                    b.HasIndex("EmployeeId")
+                        .HasDatabaseName("ix_employee_loans_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employee_loans_tenant_id");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_employee_loans_tenant_id_number");
+
+                    b.HasIndex("TenantId", "EmployeeId", "Status")
+                        .HasDatabaseName("ix_employee_loans_tenant_id_employee_id_status");
+
+                    b.ToTable("employee_loans", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_employee_loans_amounts", "amount > 0 AND instalment_amount > 0 AND recovered >= 0 AND recovered <= amount");
+                        });
                 });
 
             modelBuilder.Entity("ClearwaterERP.Api.Entities.Party", b =>
@@ -292,6 +1061,88 @@ namespace ClearwaterERP.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.PayRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateTime?>("FinalisedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finalised_at");
+
+                    b.Property<Guid?>("FinalisedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("finalised_by_user_id");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("frequency");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("number");
+
+                    b.Property<DateOnly>("PeriodEnd")
+                        .HasColumnType("date")
+                        .HasColumnName("period_end");
+
+                    b.Property<DateOnly>("PeriodStart")
+                        .HasColumnType("date")
+                        .HasColumnName("period_start");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pay_runs");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_pay_runs_tenant_id");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pay_runs_tenant_id_number");
+
+                    b.HasIndex("TenantId", "Frequency", "PeriodStart")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pay_runs_tenant_id_frequency_period_start");
+
+                    b.ToTable("pay_runs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pay_runs_period", "period_end >= period_start");
+                        });
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.Payment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -385,6 +1236,210 @@ namespace ClearwaterERP.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Payslip", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("AbsentDays")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)")
+                        .HasColumnName("absent_days");
+
+                    b.Property<decimal>("AbsentDeduction")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("absent_deduction");
+
+                    b.Property<decimal>("Bonus")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("bonus");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DaysInPeriod")
+                        .HasColumnType("integer")
+                        .HasColumnName("days_in_period");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("designation");
+
+                    b.Property<string>("EmployeeCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("employee_code");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<string>("EmployeeName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("employee_name");
+
+                    b.Property<decimal>("GrossPay")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("gross_pay");
+
+                    b.Property<decimal>("LoanRecovery")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("loan_recovery");
+
+                    b.Property<decimal>("NetPay")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("net_pay");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<decimal>("OtherDeductions")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("other_deductions");
+
+                    b.Property<decimal>("OvertimeAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("overtime_amount");
+
+                    b.Property<decimal>("OvertimeHours")
+                        .HasPrecision(7, 2)
+                        .HasColumnType("numeric(7,2)")
+                        .HasColumnName("overtime_hours");
+
+                    b.Property<decimal>("OvertimeRatePerHour")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("overtime_rate_per_hour");
+
+                    b.Property<string>("PaidMethod")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("paid_method");
+
+                    b.Property<DateOnly?>("PaidOn")
+                        .HasColumnType("date")
+                        .HasColumnName("paid_on");
+
+                    b.Property<string>("PaidReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("paid_reference");
+
+                    b.Property<Guid>("PayRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pay_run_id");
+
+                    b.Property<decimal>("Salary")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("salary");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payslips");
+
+                    b.HasIndex("EmployeeId")
+                        .HasDatabaseName("ix_payslips_employee_id");
+
+                    b.HasIndex("PayRunId")
+                        .HasDatabaseName("ix_payslips_pay_run_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_payslips_tenant_id");
+
+                    b.HasIndex("TenantId", "EmployeeId")
+                        .HasDatabaseName("ix_payslips_tenant_id_employee_id");
+
+                    b.HasIndex("TenantId", "PayRunId", "EmployeeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payslips_tenant_id_pay_run_id_employee_id");
+
+                    b.ToTable("payslips", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payslips_net_not_negative", "net_pay >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.PayslipLoanRecovery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("LoanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("loan_id");
+
+                    b.Property<Guid>("PayslipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payslip_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payslip_loan_recoveries");
+
+                    b.HasIndex("LoanId")
+                        .HasDatabaseName("ix_payslip_loan_recoveries_loan_id");
+
+                    b.HasIndex("PayslipId")
+                        .HasDatabaseName("ix_payslip_loan_recoveries_payslip_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_payslip_loan_recoveries_tenant_id");
+
+                    b.HasIndex("TenantId", "LoanId")
+                        .HasDatabaseName("ix_payslip_loan_recoveries_tenant_id_loan_id");
+
+                    b.HasIndex("TenantId", "PayslipId", "LoanId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payslip_loan_recoveries_tenant_id_payslip_id_loan_id");
+
+                    b.ToTable("payslip_loan_recoveries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payslip_loan_recoveries_amount_positive", "amount > 0");
+                        });
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.PlatformAdmin", b =>
                 {
                     b.Property<Guid>("Id")
@@ -470,6 +1525,11 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
 
+                    b.Property<string>("Kind")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -527,6 +1587,9 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasDatabaseName("ix_products_tenant_id_barcode")
                         .HasFilter("barcode IS NOT NULL");
 
+                    b.HasIndex("TenantId", "Kind")
+                        .HasDatabaseName("ix_products_tenant_id_kind");
+
                     b.HasIndex("TenantId", "Name")
                         .HasDatabaseName("ix_products_tenant_id_name");
 
@@ -535,6 +1598,372 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasDatabaseName("ix_products_tenant_id_sku");
 
                     b.ToTable("products", (string)null);
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateOnly>("EntryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("entry_date");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<decimal>("OutputQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("output_quantity");
+
+                    b.Property<Guid>("ProductionOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("production_order_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_production_entries");
+
+                    b.HasIndex("ProductionOrderId")
+                        .HasDatabaseName("ix_production_entries_production_order_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_production_entries_tenant_id");
+
+                    b.HasIndex("TenantId", "ProductionOrderId", "EntryDate")
+                        .HasDatabaseName("ix_production_entries_tenant_id_production_order_id_entry_date");
+
+                    b.ToTable("production_entries", (string)null);
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionEntryLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ComponentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("component_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("ProductionEntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("production_entry_id");
+
+                    b.Property<Guid>("ProductionOrderLineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("production_order_line_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_production_entry_lines");
+
+                    b.HasIndex("ComponentId")
+                        .HasDatabaseName("ix_production_entry_lines_component_id");
+
+                    b.HasIndex("ProductionEntryId")
+                        .HasDatabaseName("ix_production_entry_lines_production_entry_id");
+
+                    b.HasIndex("ProductionOrderLineId")
+                        .HasDatabaseName("ix_production_entry_lines_production_order_line_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_production_entry_lines_tenant_id");
+
+                    b.ToTable("production_entry_lines", (string)null);
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BillOfMaterialsId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bill_of_materials_id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<Guid>("FinishedGoodsWarehouseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("finished_goods_warehouse_id");
+
+                    b.Property<decimal>("LabourCostPerUnit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("labour_cost_per_unit");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("number");
+
+                    b.Property<decimal>("OutputValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("output_value");
+
+                    b.Property<decimal>("OverheadCostPerUnit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("overhead_cost_per_unit");
+
+                    b.Property<decimal>("PlannedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("planned_quantity");
+
+                    b.Property<decimal>("ProducedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("produced_quantity");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<Guid>("RawMaterialWarehouseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("raw_material_warehouse_id");
+
+                    b.Property<Guid?>("SalesOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_order_id");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("WipWarehouseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wip_warehouse_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_production_orders");
+
+                    b.HasIndex("BillOfMaterialsId")
+                        .HasDatabaseName("ix_production_orders_bill_of_materials_id");
+
+                    b.HasIndex("FinishedGoodsWarehouseId")
+                        .HasDatabaseName("ix_production_orders_finished_goods_warehouse_id");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_production_orders_product_id");
+
+                    b.HasIndex("RawMaterialWarehouseId")
+                        .HasDatabaseName("ix_production_orders_raw_material_warehouse_id");
+
+                    b.HasIndex("SalesOrderId")
+                        .HasDatabaseName("ix_production_orders_sales_order_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_production_orders_tenant_id");
+
+                    b.HasIndex("WipWarehouseId")
+                        .HasDatabaseName("ix_production_orders_wip_warehouse_id");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_production_orders_tenant_id_number");
+
+                    b.HasIndex("TenantId", "SalesOrderId")
+                        .HasDatabaseName("ix_production_orders_tenant_id_sales_order_id");
+
+                    b.HasIndex("TenantId", "Status", "StartDate")
+                        .HasDatabaseName("ix_production_orders_tenant_id_status_start_date");
+
+                    b.ToTable("production_orders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_production_orders_quantity", "planned_quantity > 0 AND produced_quantity >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionOrderLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ComponentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("component_id");
+
+                    b.Property<decimal>("ConsumedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("consumed_quantity");
+
+                    b.Property<decimal>("ConsumedValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("consumed_value");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("IssuedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("issued_quantity");
+
+                    b.Property<decimal>("IssuedValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("issued_value");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_number");
+
+                    b.Property<Guid>("ProductionOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("production_order_id");
+
+                    b.Property<decimal>("QuantityPerUnit")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("quantity_per_unit");
+
+                    b.Property<decimal>("ReturnedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("returned_quantity");
+
+                    b.Property<decimal>("ReturnedValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("returned_value");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<decimal>("WastagePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("wastage_percent");
+
+                    b.Property<decimal>("WrittenOffQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("written_off_quantity");
+
+                    b.Property<decimal>("WrittenOffValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("written_off_value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_production_order_lines");
+
+                    b.HasIndex("ComponentId")
+                        .HasDatabaseName("ix_production_order_lines_component_id");
+
+                    b.HasIndex("ProductionOrderId")
+                        .HasDatabaseName("ix_production_order_lines_production_order_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_production_order_lines_tenant_id");
+
+                    b.ToTable("production_order_lines", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_production_order_lines_quantities", "quantity_per_unit > 0 AND issued_quantity >= 0 AND returned_quantity >= 0 AND consumed_quantity >= 0 AND written_off_quantity >= 0 AND returned_quantity + consumed_quantity + written_off_quantity <= issued_quantity");
+                        });
                 });
 
             modelBuilder.Entity("ClearwaterERP.Api.Entities.PurchaseBill", b =>
@@ -1155,6 +2584,662 @@ namespace ClearwaterERP.Api.Data.Migrations
                     b.ToTable("roles", (string)null);
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesInvoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("CostTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cost_total");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("CustomerReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("customer_reference");
+
+                    b.Property<decimal>("DiscountTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_total");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<DateOnly>("InvoiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("invoice_date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("Number")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("number");
+
+                    b.Property<DateTime?>("PostedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("posted_at");
+
+                    b.Property<decimal>("RetentionAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("retention_amount");
+
+                    b.Property<DateOnly?>("RetentionDueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("retention_due_date");
+
+                    b.Property<decimal>("RetentionPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("retention_percent");
+
+                    b.Property<Guid?>("SalesOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_order_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("SubTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sub_total");
+
+                    b.Property<decimal>("TaxTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_total");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("VoidReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("void_reason");
+
+                    b.Property<DateTime?>("VoidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("voided_at");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("warehouse_id");
+
+                    b.Property<decimal>("WithholdingTaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("withholding_tax_amount");
+
+                    b.Property<decimal>("WithholdingTaxPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("withholding_tax_percent");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sales_invoices");
+
+                    b.HasIndex("CustomerId")
+                        .HasDatabaseName("ix_sales_invoices_customer_id");
+
+                    b.HasIndex("SalesOrderId")
+                        .HasDatabaseName("ix_sales_invoices_sales_order_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_sales_invoices_tenant_id");
+
+                    b.HasIndex("WarehouseId")
+                        .HasDatabaseName("ix_sales_invoices_warehouse_id");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sales_invoices_tenant_id_number")
+                        .HasFilter("number IS NOT NULL");
+
+                    b.HasIndex("TenantId", "SalesOrderId")
+                        .HasDatabaseName("ix_sales_invoices_tenant_id_sales_order_id");
+
+                    b.HasIndex("TenantId", "CustomerId", "InvoiceDate")
+                        .HasDatabaseName("ix_sales_invoices_tenant_id_customer_id_invoice_date");
+
+                    b.HasIndex("TenantId", "Status", "InvoiceDate")
+                        .HasDatabaseName("ix_sales_invoices_tenant_id_status_invoice_date");
+
+                    b.ToTable("sales_invoices", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_invoices_percents", "withholding_tax_percent BETWEEN 0 AND 100 AND retention_percent BETWEEN 0 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesInvoiceLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("DeliveryChallanLineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivery_challan_line_id");
+
+                    b.Property<decimal>("DiscountPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("discount_percent");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_number");
+
+                    b.Property<decimal>("LineTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("line_total");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("net_amount");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal>("ReturnedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("returned_quantity");
+
+                    b.Property<Guid>("SalesInvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_invoice_id");
+
+                    b.Property<Guid?>("SalesOrderLineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_order_line_id");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<decimal>("TaxPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("tax_percent");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("unit_cost");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("unit_price");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sales_invoice_lines");
+
+                    b.HasIndex("DeliveryChallanLineId")
+                        .HasDatabaseName("ix_sales_invoice_lines_delivery_challan_line_id");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_sales_invoice_lines_product_id");
+
+                    b.HasIndex("SalesInvoiceId")
+                        .HasDatabaseName("ix_sales_invoice_lines_sales_invoice_id");
+
+                    b.HasIndex("SalesOrderLineId")
+                        .HasDatabaseName("ix_sales_invoice_lines_sales_order_line_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_sales_invoice_lines_tenant_id");
+
+                    b.ToTable("sales_invoice_lines", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_invoice_lines_percents", "discount_percent BETWEEN 0 AND 100 AND tax_percent BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("ck_sales_invoice_lines_quantity", "quantity > 0 AND returned_quantity >= 0 AND returned_quantity <= quantity");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("CustomerReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("customer_reference");
+
+                    b.Property<DateOnly?>("DeliveryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("delivery_date");
+
+                    b.Property<decimal>("DiscountTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_total");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("number");
+
+                    b.Property<DateOnly>("OrderDate")
+                        .HasColumnType("date")
+                        .HasColumnName("order_date");
+
+                    b.Property<decimal>("RetentionPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("retention_percent");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("SubTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sub_total");
+
+                    b.Property<decimal>("TaxTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_total");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("warehouse_id");
+
+                    b.Property<decimal>("WithholdingTaxPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("withholding_tax_percent");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sales_orders");
+
+                    b.HasIndex("CustomerId")
+                        .HasDatabaseName("ix_sales_orders_customer_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_sales_orders_tenant_id");
+
+                    b.HasIndex("WarehouseId")
+                        .HasDatabaseName("ix_sales_orders_warehouse_id");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sales_orders_tenant_id_number");
+
+                    b.HasIndex("TenantId", "CustomerId", "OrderDate")
+                        .HasDatabaseName("ix_sales_orders_tenant_id_customer_id_order_date");
+
+                    b.ToTable("sales_orders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_orders_percents", "withholding_tax_percent BETWEEN 0 AND 100 AND retention_percent BETWEEN 0 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesOrderLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("DeliveredQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("delivered_quantity");
+
+                    b.Property<decimal>("DiscountPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("discount_percent");
+
+                    b.Property<decimal>("InvoicedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("invoiced_quantity");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_number");
+
+                    b.Property<decimal>("LineTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("line_total");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("SalesOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_order_id");
+
+                    b.Property<decimal>("TaxPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("tax_percent");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("unit_price");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sales_order_lines");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_sales_order_lines_product_id");
+
+                    b.HasIndex("SalesOrderId")
+                        .HasDatabaseName("ix_sales_order_lines_sales_order_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_sales_order_lines_tenant_id");
+
+                    b.ToTable("sales_order_lines", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_order_lines_percents", "discount_percent BETWEEN 0 AND 100 AND tax_percent BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("ck_sales_order_lines_quantity", "quantity > 0 AND delivered_quantity >= 0 AND invoiced_quantity >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesReturn", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("CostTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cost_total");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("number");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<decimal>("RetentionAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("retention_amount");
+
+                    b.Property<DateOnly>("ReturnDate")
+                        .HasColumnType("date")
+                        .HasColumnName("return_date");
+
+                    b.Property<Guid>("SalesInvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_invoice_id");
+
+                    b.Property<decimal>("SubTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sub_total");
+
+                    b.Property<decimal>("TaxTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_total");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("warehouse_id");
+
+                    b.Property<decimal>("WithholdingTaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("withholding_tax_amount");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sales_returns");
+
+                    b.HasIndex("CustomerId")
+                        .HasDatabaseName("ix_sales_returns_customer_id");
+
+                    b.HasIndex("SalesInvoiceId")
+                        .HasDatabaseName("ix_sales_returns_sales_invoice_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_sales_returns_tenant_id");
+
+                    b.HasIndex("WarehouseId")
+                        .HasDatabaseName("ix_sales_returns_warehouse_id");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sales_returns_tenant_id_number");
+
+                    b.HasIndex("TenantId", "CustomerId", "ReturnDate")
+                        .HasDatabaseName("ix_sales_returns_tenant_id_customer_id_return_date");
+
+                    b.ToTable("sales_returns", (string)null);
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesReturnLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("LineTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("line_total");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("net_amount");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("SalesInvoiceLineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_invoice_line_id");
+
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("unit_cost");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sales_return_lines");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_sales_return_lines_product_id");
+
+                    b.HasIndex("SalesInvoiceLineId")
+                        .HasDatabaseName("ix_sales_return_lines_sales_invoice_line_id");
+
+                    b.HasIndex("SalesReturnId")
+                        .HasDatabaseName("ix_sales_return_lines_sales_return_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_sales_return_lines_tenant_id");
+
+                    b.ToTable("sales_return_lines", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_return_lines_quantity", "quantity > 0");
+                        });
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.StockLevel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1525,6 +3610,51 @@ namespace ClearwaterERP.Api.Data.Migrations
                     b.ToTable("warehouses", (string)null);
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.BillOfMaterials", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bills_of_materials_products_product_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bills_of_materials_tenants_tenant_id");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.BillOfMaterialsLine", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.BillOfMaterials", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("BillOfMaterialsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_of_materials_lines_bills_of_materials_bill_of_material");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Product", "Component")
+                        .WithMany()
+                        .HasForeignKey("ComponentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_of_materials_lines_products_component_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_of_materials_lines_tenants_tenant_id");
+
+                    b.Navigation("Component");
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.Category", b =>
                 {
                     b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
@@ -1535,6 +3665,120 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasConstraintName("fk_categories_tenants_tenant_id");
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Cheque", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Party", "Party")
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheques_parties_party_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Payment", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cheques_payments_payment_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheques_tenants_tenant_id");
+
+                    b.Navigation("Party");
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ChequeEvent", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Cheque", "Cheque")
+                        .WithMany("Events")
+                        .HasForeignKey("ChequeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheque_events_cheques_cheque_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheque_events_tenants_tenant_id");
+
+                    b.Navigation("Cheque");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.DeliveryChallan", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Party", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_delivery_challans_parties_customer_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesOrder", "SalesOrder")
+                        .WithMany()
+                        .HasForeignKey("SalesOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_delivery_challans_sales_orders_sales_order_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_delivery_challans_tenants_tenant_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Warehouse", "Warehouse")
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_delivery_challans_warehouses_warehouse_id");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("SalesOrder");
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.DeliveryChallanLine", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.DeliveryChallan", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("DeliveryChallanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_delivery_challan_lines_delivery_challans_delivery_challan_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_delivery_challan_lines_products_product_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesOrderLine", null)
+                        .WithMany()
+                        .HasForeignKey("SalesOrderLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_delivery_challan_lines_sales_order_lines_sales_order_line_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_delivery_challan_lines_tenants_tenant_id");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.DocumentSequence", b =>
                 {
                     b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
@@ -1543,6 +3787,35 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_document_sequences_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Employee", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employees_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.EmployeeLoan", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employee_loans_employees_employee_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employee_loans_tenants_tenant_id");
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("ClearwaterERP.Api.Entities.Party", b =>
@@ -1574,6 +3847,16 @@ namespace ClearwaterERP.Api.Data.Migrations
                     b.Navigation("Party");
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.PayRun", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pay_runs_tenants_tenant_id");
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.Payment", b =>
                 {
                     b.HasOne("ClearwaterERP.Api.Entities.Party", "Party")
@@ -1591,6 +3874,62 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasConstraintName("fk_payments_tenants_tenant_id");
 
                     b.Navigation("Party");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Payslip", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payslips_employees_employee_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.PayRun", "PayRun")
+                        .WithMany("Payslips")
+                        .HasForeignKey("PayRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payslips_pay_runs_pay_run_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payslips_tenants_tenant_id");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("PayRun");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.PayslipLoanRecovery", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.EmployeeLoan", "Loan")
+                        .WithMany()
+                        .HasForeignKey("LoanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payslip_loan_recoveries_employee_loans_loan_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Payslip", "Payslip")
+                        .WithMany("Recoveries")
+                        .HasForeignKey("PayslipId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payslip_loan_recoveries_payslips_payslip_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payslip_loan_recoveries_tenants_tenant_id");
+
+                    b.Navigation("Loan");
+
+                    b.Navigation("Payslip");
                 });
 
             modelBuilder.Entity("ClearwaterERP.Api.Entities.Product", b =>
@@ -1618,6 +3957,144 @@ namespace ClearwaterERP.Api.Data.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Unit");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionEntry", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.ProductionOrder", null)
+                        .WithMany()
+                        .HasForeignKey("ProductionOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_entries_production_orders_production_order_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_entries_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionEntryLine", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Product", "Component")
+                        .WithMany()
+                        .HasForeignKey("ComponentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_entry_lines_products_component_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.ProductionEntry", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("ProductionEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_entry_lines_production_entries_production_entry_");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.ProductionOrderLine", null)
+                        .WithMany()
+                        .HasForeignKey("ProductionOrderLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_entry_lines_production_order_lines_production_or");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_entry_lines_tenants_tenant_id");
+
+                    b.Navigation("Component");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionOrder", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.BillOfMaterials", "BillOfMaterials")
+                        .WithMany()
+                        .HasForeignKey("BillOfMaterialsId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_production_orders_bills_of_materials_bill_of_materials_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Warehouse", "FinishedGoodsWarehouse")
+                        .WithMany()
+                        .HasForeignKey("FinishedGoodsWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_orders_warehouses_finished_goods_warehouse_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_orders_products_product_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Warehouse", "RawMaterialWarehouse")
+                        .WithMany()
+                        .HasForeignKey("RawMaterialWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_orders_warehouses_raw_material_warehouse_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesOrder", "SalesOrder")
+                        .WithMany()
+                        .HasForeignKey("SalesOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_production_orders_sales_orders_sales_order_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_orders_tenants_tenant_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Warehouse", "WipWarehouse")
+                        .WithMany()
+                        .HasForeignKey("WipWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_orders_warehouses_wip_warehouse_id");
+
+                    b.Navigation("BillOfMaterials");
+
+                    b.Navigation("FinishedGoodsWarehouse");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("RawMaterialWarehouse");
+
+                    b.Navigation("SalesOrder");
+
+                    b.Navigation("WipWarehouse");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionOrderLine", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Product", "Component")
+                        .WithMany()
+                        .HasForeignKey("ComponentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_order_lines_products_component_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.ProductionOrder", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("ProductionOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_order_lines_production_orders_production_order_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_production_order_lines_tenants_tenant_id");
+
+                    b.Navigation("Component");
                 });
 
             modelBuilder.Entity("ClearwaterERP.Api.Entities.PurchaseBill", b =>
@@ -1820,6 +4297,204 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasConstraintName("fk_roles_tenants_tenant_id");
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesInvoice", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Party", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_invoices_parties_customer_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesOrder", "SalesOrder")
+                        .WithMany()
+                        .HasForeignKey("SalesOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_sales_invoices_sales_orders_sales_order_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_invoices_tenants_tenant_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Warehouse", "Warehouse")
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_invoices_warehouses_warehouse_id");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("SalesOrder");
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesInvoiceLine", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.DeliveryChallanLine", null)
+                        .WithMany()
+                        .HasForeignKey("DeliveryChallanLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_sales_invoice_lines_delivery_challan_lines_delivery_challan");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_invoice_lines_products_product_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesInvoice", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("SalesInvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_invoice_lines_sales_invoices_sales_invoice_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesOrderLine", null)
+                        .WithMany()
+                        .HasForeignKey("SalesOrderLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_sales_invoice_lines_sales_order_lines_sales_order_line_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_invoice_lines_tenants_tenant_id");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesOrder", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Party", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_orders_parties_customer_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_orders_tenants_tenant_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Warehouse", "Warehouse")
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_orders_warehouses_warehouse_id");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesOrderLine", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_order_lines_products_product_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesOrder", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("SalesOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_order_lines_sales_orders_sales_order_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_order_lines_tenants_tenant_id");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesReturn", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Party", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_returns_parties_customer_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesInvoice", "SalesInvoice")
+                        .WithMany()
+                        .HasForeignKey("SalesInvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_returns_sales_invoices_sales_invoice_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_returns_tenants_tenant_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Warehouse", "Warehouse")
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_returns_warehouses_warehouse_id");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("SalesInvoice");
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesReturnLine", b =>
+                {
+                    b.HasOne("ClearwaterERP.Api.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_return_lines_products_product_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesInvoiceLine", null)
+                        .WithMany()
+                        .HasForeignKey("SalesInvoiceLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_return_lines_sales_invoice_lines_sales_invoice_line_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.SalesReturn", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("SalesReturnId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_return_lines_sales_returns_sales_return_id");
+
+                    b.HasOne("ClearwaterERP.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sales_return_lines_tenants_tenant_id");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.StockLevel", b =>
                 {
                     b.HasOne("ClearwaterERP.Api.Entities.Product", "Product")
@@ -1915,9 +4590,44 @@ namespace ClearwaterERP.Api.Data.Migrations
                         .HasConstraintName("fk_warehouses_tenants_tenant_id");
                 });
 
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.BillOfMaterials", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Cheque", b =>
+                {
+                    b.Navigation("Events");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.DeliveryChallan", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.PayRun", b =>
+                {
+                    b.Navigation("Payslips");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.Payslip", b =>
+                {
+                    b.Navigation("Recoveries");
+                });
+
             modelBuilder.Entity("ClearwaterERP.Api.Entities.Product", b =>
                 {
                     b.Navigation("StockLevels");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionEntry", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.ProductionOrder", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("ClearwaterERP.Api.Entities.PurchaseBill", b =>
@@ -1938,6 +4648,21 @@ namespace ClearwaterERP.Api.Data.Migrations
             modelBuilder.Entity("ClearwaterERP.Api.Entities.Role", b =>
                 {
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesInvoice", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesOrder", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ClearwaterERP.Api.Entities.SalesReturn", b =>
+                {
+                    b.Navigation("Lines");
                 });
 #pragma warning restore 612, 618
         }

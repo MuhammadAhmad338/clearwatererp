@@ -137,3 +137,13 @@
 /Users/test/dotnetprojects/ClearwaterERP.Api/bin/Debug/net10.0/dotnet-tools.json
 /Users/test/dotnetprojects/ClearwaterERP.Api/obj/Debug/net10.0/ClearwaterERP.Api.sourcelink.json
 /Users/test/dotnetprojects/ClearwaterERP.Api/bin/Debug/net10.0/postman/ClearwaterERP.postman_collection.json
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/appsettings.Development.json
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/appsettings.json
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/dotnet-tools.json
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/postman/ClearwaterERP.postman_collection.json
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/ClearwaterERP.Api.staticwebassets.endpoints.json
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/ClearwaterERP.Api
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/ClearwaterERP.Api.deps.json
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/ClearwaterERP.Api.runtimeconfig.json
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/ClearwaterERP.Api.dll
+/private/tmp/claude-501/-Users-test-dotnetprojects-ClearwaterERP-Api/93ab12e6-b02f-4a05-8386-f4d16e902506/scratchpad/build/ClearwaterERP.Api.pdb

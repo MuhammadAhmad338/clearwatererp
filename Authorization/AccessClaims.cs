@@ -13,6 +13,8 @@ public static class AccessClaims
     public const string PlatformAdmin = "platform_admin";
     public const string MustChangePassword = "must_change_password";
     public const string SubscriptionExpired = "subscription_expired";
+    /// <summary>The company's current plan (Starter / Plus / Pro), read from the database on every request.</summary>
+    public const string Plan = "plan";
 
     public const string PlatformAdminPolicy = "PlatformAdmin";
 }
